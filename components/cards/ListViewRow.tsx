@@ -48,17 +48,6 @@ export function ListViewRow({
   const [faviconError, setFaviconError] = useState(false);
 
   /**
-   * 處理整行點擊事件：
-   * 判斷若點擊目標不是內部的按鈕（如刪除、編輯、置頂），則開啟書籤網站。
-   */
-  function handleRowClick(e: React.MouseEvent) {
-    if ((e.target as HTMLElement).closest('button')) {
-      return;
-    }
-    onOpenUrl(bookmark);
-  }
-
-  /**
    * 處理置頂/取消置頂點擊：
    * 阻止事件冒泡以避免觸發外層開新分頁，並通知父層更新 IndexedDB 釘選狀態。
    */
@@ -90,8 +79,7 @@ export function ListViewRow({
 
   return (
     <div
-      onClick={handleRowClick}
-      className={`group relative flex items-center justify-between px-4 py-3 bg-card text-card-foreground border-b border-border/80 hover:bg-muted/50 transition-colors cursor-pointer ${
+      className={`group relative flex items-center justify-between px-4 py-3 bg-card text-card-foreground border-b border-border/80 hover:bg-muted/50 transition-colors ${
         bookmark.isPinned ? 'bg-muted/20' : ''
       }`}
     >
@@ -131,9 +119,13 @@ export function ListViewRow({
           )}
         </div>
 
-        {/* 網站標題與網域名稱（自動截斷溢出文字） */}
+        {/* 網站標題與網域名稱（點擊標題另開新分頁） */}
         <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:gap-3">
-          <span className="font-medium text-sm text-foreground group-hover:text-primary truncate">
+          <span
+            onClick={() => onOpenUrl(bookmark)}
+            title="新分頁開啟網站"
+            className="font-medium text-sm text-foreground hover:text-primary hover:underline cursor-pointer truncate transition-colors"
+          >
             {bookmark.title}
           </span>
           <span className="text-xs text-muted-foreground font-mono truncate">

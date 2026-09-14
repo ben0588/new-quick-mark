@@ -26,6 +26,7 @@ import { TagManagerModal } from '@/components/TagManagerModal';
 import { BackupModal } from '@/components/BackupModal';
 import { EmptyState } from '@/components/EmptyState';
 import { Loader2 } from 'lucide-react';
+import { confirmDeleteSwal } from '@/lib/swal';
 
 /**
  * QuickMark 快標 - 核心主頁面 (HomePage)
@@ -206,11 +207,15 @@ export default function HomePage() {
   }
 
   /**
-   * 刪除指定書籤
+   * 刪除指定書籤（呼叫 SweetAlert2 進行曜石黑風格防誤刪二次確認）
    * @param {string} id 書籤 ID
    */
   async function handleDeleteBookmark(id: string) {
-    if (window.confirm('確定要刪除這筆書籤嗎？')) {
+    const confirmed = await confirmDeleteSwal({
+      title: '確定要刪除這筆書籤嗎？',
+      text: '刪除後該書籤將自本地資料庫移除。',
+    });
+    if (confirmed) {
       const updated = await deleteBookmark(id);
       setBookmarks(updated);
     }

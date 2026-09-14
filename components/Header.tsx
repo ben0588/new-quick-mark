@@ -12,8 +12,11 @@ import {
   Database,
   Plus,
   ArrowUpDown,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { ViewMode, SortOption } from '@/types/bookmark';
+import { useTheme } from '@/components/ThemeProvider';
 
 interface HeaderProps {
   /** 搜尋輸入框當前文字 */
@@ -44,6 +47,7 @@ interface HeaderProps {
  * 【功能說明】：
  * - 固定於畫面頂端 (Sticky)，支援毛玻璃磨砂半透明效果與微光細線。
  * - 整合 Logo 字標、即時關鍵字搜尋框、三種檢視視圖切換按鈕、排序下拉選單。
+ * - 提供三段式主題切換（系統 / 淺色 / 深色）。
  * - 提供快速前往「標籤管理」、「備份還原」與主 CTA「+ 新增書籤」。
  */
 export function Header({
@@ -58,6 +62,9 @@ export function Header({
   onOpenBackupModal,
   totalBookmarks,
 }: HeaderProps) {
+  // 自 ThemeProvider 取得雙向主題狀態與切換函式 (預設 light，點擊切換 dark)
+  const { theme, toggleTheme } = useTheme();
+
   /**
    * 清除目前搜尋關鍵字
    */
@@ -127,6 +134,23 @@ export function Header({
 
           {/* 右側操作控制區 */}
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* 雙段式深淺主題切換按鈕（預設淺色，點擊直接切換深色，位於檢視模式左側） */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? '切換為淺色模式 (Light)' : '切換為深色模式 (Dark)'}
+              className="h-9 px-2 sm:px-2.5 bg-muted hover:bg-card text-card-foreground border border-border rounded-sm text-xs font-medium flex items-center gap-1.5 active:scale-95 transition-all"
+            >
+              {theme === 'dark' ? (
+                <Moon className="w-3.5 h-3.5 stroke-[1.8] text-[var(--color-accent-purple)]" />
+              ) : (
+                <Sun className="w-3.5 h-3.5 stroke-[1.8] text-[var(--color-accent-orange)]" />
+              )}
+              <span className="hidden xl:inline text-[11px]">
+                {theme === 'dark' ? '深色' : '淺色'}
+              </span>
+            </button>
+
             {/* 三重視圖切換組 (大卡 / 緊湊小卡 / 清單列表) */}
             <div className="hidden md:flex items-center p-0.5 bg-muted rounded-sm border border-border">
               <button

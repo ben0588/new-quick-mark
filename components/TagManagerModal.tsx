@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { X, Tags, Trash2, Plus, Check } from 'lucide-react';
 import { TagItem, TagColor } from '@/types/bookmark';
 import { TAG_COLORS } from '@/lib/metadata';
+import { confirmDeleteSwal } from '@/lib/swal';
 
 interface TagManagerModalProps {
   /** 彈窗是否開啟 */
@@ -94,16 +95,21 @@ export function TagManagerModal({
   }
 
   /**
-   * 刪除標籤：附帶關聯數檢查確認
+   * 刪除標籤：附帶關聯數檢查之 SweetAlert2 二次確認
    */
   async function handleDelete(tagName: string) {
     const count = tagCounts[tagName] || 0;
     const confirmMsg =
       count > 0
-        ? `確定要刪除標籤「${tagName}」嗎？目前有 ${count} 個書籤正在使用此標籤，刪除後將移除該標籤關聯。`
-        : `確定要刪除標籤「${tagName}」嗎？`;
+        ? `目前有 ${count} 個書籤正在使用此標籤，刪除後將移除該標籤關聯。`
+        : `刪除後此標籤將自標籤庫中移除。`;
 
-    if (window.confirm(confirmMsg)) {
+    const confirmed = await confirmDeleteSwal({
+      title: `確定要刪除標籤「${tagName}」嗎？`,
+      text: confirmMsg,
+    });
+
+    if (confirmed) {
       await onDeleteTag(tagName);
     }
   }

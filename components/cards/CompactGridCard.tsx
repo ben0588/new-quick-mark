@@ -49,17 +49,6 @@ export function CompactGridCard({
   const [faviconError, setFaviconError] = useState(false);
 
   /**
-   * 點擊卡片本體：
-   * 避免點擊按鈕時觸發外層開新分頁。
-   */
-  function handleCardClick(e: React.MouseEvent) {
-    if ((e.target as HTMLElement).closest('button')) {
-      return;
-    }
-    onOpenUrl(bookmark);
-  }
-
-  /**
    * 處理釘選/取消釘選
    */
   function handlePinClick(e: React.MouseEvent) {
@@ -87,8 +76,7 @@ export function CompactGridCard({
 
   return (
     <div
-      onClick={handleCardClick}
-      className={`group relative flex flex-col justify-between p-3.5 bg-card text-card-foreground border rounded-md transition-all duration-200 hover:shadow-sm hover:border-foreground/40 cursor-pointer ${
+      className={`group relative flex flex-col justify-between p-3.5 bg-card text-card-foreground border rounded-md transition-all duration-200 hover:shadow-sm hover:border-foreground/40 ${
         bookmark.isPinned ? 'border-foreground/30 ring-1 ring-foreground/20' : 'border-border'
       }`}
     >
@@ -156,8 +144,12 @@ export function CompactGridCard({
           </div>
         </div>
 
-        {/* 網站標題 */}
-        <h4 className="font-semibold text-sm leading-snug line-clamp-2 text-foreground group-hover:text-primary mb-2">
+        {/* 網站標題（點擊另開新分頁開啟該網站） */}
+        <h4
+          onClick={() => onOpenUrl(bookmark)}
+          title="新分頁開啟網站"
+          className="font-semibold text-sm leading-snug line-clamp-2 text-foreground hover:text-primary hover:underline cursor-pointer mb-2 transition-colors"
+        >
           {bookmark.title}
         </h4>
       </div>
@@ -199,7 +191,14 @@ export function CompactGridCard({
               {bookmark.clickCount}
             </span>
           )}
-          <ExternalLink className="w-3 h-3 stroke-[1.8] group-hover:text-foreground" />
+          <button
+            type="button"
+            onClick={() => onOpenUrl(bookmark)}
+            title="新分頁開啟網站"
+            className="p-0.5 rounded-xs hover:text-foreground hover:bg-muted active:scale-90 transition-all"
+          >
+            <ExternalLink className="w-3 h-3 stroke-[1.8]" />
+          </button>
         </div>
       </div>
     </div>

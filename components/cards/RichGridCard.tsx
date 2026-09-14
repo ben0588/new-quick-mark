@@ -51,16 +51,6 @@ export function RichGridCard({
   // Favicon 圖示載入失敗標記
   const [faviconError, setFaviconError] = useState(false);
 
-  /**
-   * 點擊卡片主體：
-   * 避免點擊按鈕時觸發外層開新分頁。
-   */
-  function handleCardClick(e: React.MouseEvent) {
-    if ((e.target as HTMLElement).closest('button')) {
-      return;
-    }
-    onOpenUrl(bookmark);
-  }
 
   /**
    * 處理釘選/取消釘選
@@ -90,8 +80,7 @@ export function RichGridCard({
 
   return (
     <div
-      onClick={handleCardClick}
-      className={`group relative flex flex-col justify-between bg-card text-card-foreground border rounded-md overflow-hidden transition-all duration-200 hover:shadow-md hover:border-foreground/40 cursor-pointer ${
+      className={`group relative flex flex-col justify-between bg-card text-card-foreground border rounded-md overflow-hidden transition-all duration-200 hover:shadow-md hover:border-foreground/40 ${
         bookmark.isPinned ? 'border-foreground/30 ring-1 ring-foreground/20' : 'border-border'
       }`}
     >
@@ -178,14 +167,18 @@ export function RichGridCard({
             </span>
           </div>
 
-          {/* 網站標題 */}
-          <h3 className="font-semibold text-sm leading-snug line-clamp-2 text-foreground group-hover:text-primary mb-1.5">
+          {/* 網站標題（點選直接另開分頁開啟該網站） */}
+          <h3
+            onClick={() => onOpenUrl(bookmark)}
+            title="新分頁開啟網站"
+            className="font-semibold text-sm leading-snug line-clamp-2 text-foreground hover:text-primary hover:underline cursor-pointer mb-1.5 transition-colors"
+          >
             {bookmark.title}
           </h3>
 
           {/* 網站摘要描述 */}
           {bookmark.description && (
-            <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed mb-3">
+            <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed mb-3 select-text">
               {bookmark.description}
             </p>
           )}
@@ -222,7 +215,7 @@ export function RichGridCard({
             )}
           </div>
 
-          {/* 點擊次數與外部開啟圖示 */}
+          {/* 點擊次數與外部開啟圖示按鈕 */}
           <div className="flex items-center gap-2 text-muted-foreground shrink-0">
             {bookmark.clickCount > 0 && (
               <span className="text-[11px] flex items-center gap-1 font-mono">
@@ -230,7 +223,14 @@ export function RichGridCard({
                 {bookmark.clickCount}
               </span>
             )}
-            <ExternalLink className="w-3.5 h-3.5 stroke-[1.8] group-hover:text-foreground transition-colors" />
+            <button
+              type="button"
+              onClick={() => onOpenUrl(bookmark)}
+              title="新分頁開啟網站"
+              className="p-1 rounded-xs hover:text-foreground hover:bg-muted active:scale-90 transition-all"
+            >
+              <ExternalLink className="w-3.5 h-3.5 stroke-[1.8]" />
+            </button>
           </div>
         </div>
       </div>
