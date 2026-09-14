@@ -1,55 +1,66 @@
 @import "tailwindcss";
 
 @layer base {
-  /* 預設：淺色模式 (依據 Cal.com 設計規範：純白畫布 + 淺灰卡片 + 曜石黑主字 + 高對比黑按鈕) */
+  /* 預設：淺色模式 (依據 docs/DESIGN.md Webflow 規範：Canvas 純白畫布 + Hairline 細框線 + 曜石黑主字 + 高對比黑按鈕) */
   :root {
     --color-background: #ffffff;        /* Canvas 純白畫布 */
-    --color-foreground: #111111;        /* Ink 曜石黑主字 */
+    --color-foreground: #080808;        /* Ink 曜石黑主字 */
 
-    --color-card: #f5f5f5;              /* Surface Card 淺灰卡片 */
-    --color-card-foreground: #111111;   /* Ink 卡片主字 */
+    --color-card: #ffffff;              /* Surface Card */
+    --color-card-foreground: #080808;   /* Ink 卡片主字 */
 
-    --color-muted: #f8f9fa;             /* Surface Soft 輸入框、次要按鈕底色 */
-    --color-muted-foreground: #6b7280;  /* Muted 次要標題、單位、時間說明 */
+    --color-muted: #f5f5f6;             /* Surface Soft 輸入框、次要按鈕底色 */
+    --color-muted-foreground: #6c707a;  /* Muted 次要標題、網域、計數說明 */
 
-    --color-primary: #111111;           /* Primary 純黑主色 (Cal.com 標誌性高對比 CTA) */
+    --color-primary: #080808;           /* Primary 曜石黑主色 (高對比 CTA) */
     --color-primary-foreground: #ffffff;/* On Primary 純白文字 */
 
-    --color-border: #e5e7eb;            /* Hairline 細框線 */
-    --color-danger: #ef4444;            /* Error / 警告紅 (超標狀態) */
-    --color-success: #10b981;           /* Success 健康綠 (專供熱量進度條) */
+    --color-border: #d8d8d8;            /* Hairline 細框線 */
+    --color-danger: #ee1d36;            /* Error / 警告紅 */
+    --color-success: #00d722;           /* Success 亮綠 */
+
+    /* Webflow 標誌性五色色票系統 (Five-stop Chromatic Accents) */
+    --color-accent-purple: #7a3dff;
+    --color-accent-pink: #ed52cb;
+    --color-accent-blue: #3b89ff;
+    --color-accent-orange: #ff6b00;
+    --color-accent-green: #00d722;
   }
 
-  /* 深色模式：依據 Cal.com Surface Dark 規範配置 */
+  /* 深色模式：依據 Surface Dark 規範配置 */
   [data-theme="dark"] {
-    --color-background: #101010;        /* Surface Dark */
-    --color-foreground: #ffffff;        /* On Dark */
+    --color-background: #0a0a0c;        /* Surface Dark */
+    --color-foreground: #f4f4f6;        /* On Dark */
 
-    --color-card: #1a1a1a;              /* Surface Dark Elevated */
-    --color-card-foreground: #ffffff;
+    --color-card: #141416;              /* Surface Dark Elevated */
+    --color-card-foreground: #f4f4f6;
 
-    --color-muted: #242424;             /* 深色輸入框底色 */
-    --color-muted-foreground: #a1a1aa;  /* On Dark Soft */
+    --color-muted: #1e1e22;             /* 深色輸入框底色 */
+    --color-muted-foreground: #9496a1;  /* On Dark Soft */
 
-    --color-primary: #ffffff;           /* 深色模式下主按鈕反轉為亮白 */
-    --color-primary-foreground: #111111;/* 按鈕黑字 */
+    --color-primary: #f4f4f6;           /* 深色模式下主按鈕反轉為亮白 */
+    --color-primary-foreground: #080808;/* 按鈕黑字 */
 
-    --color-border: #262626;            /* 深色細邊框 */
+    --color-border: #26262a;            /* 深色細邊框 */
     --color-danger: #f87171;            /* 柔和警告紅 */
     --color-success: #34d399;           /* 柔和健康綠 */
+
+    /* 深色模式下的五色色票微調維持高識別度 */
+    --color-accent-purple: #9b6cff;
+    --color-accent-pink: #f472d0;
+    --color-accent-blue: #5b9eff;
+    --color-accent-orange: #ff8533;
+    --color-accent-green: #2ee04c;
   }
 
   body {
-    /* 讓整個網站預設套用設定的背景與文字色 */
     background-color: var(--color-background);
     color: var(--color-foreground);
-    /* 讓字體渲染更平滑 */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
-  /* 全域按鈕、角色按鈕與連結游標反饋 */
   button,
   [role="button"],
   a {
@@ -61,7 +72,7 @@
     cursor: not-allowed;
   }
 
-  /* 解決 iOS Safari 聚焦小於 16px 輸入框時畫面強制自動放大 (Auto-Zoom) 的破版問題 */
+  /* 解決 iOS Safari 聚焦小於 16px 輸入框時畫面強制自動放大問題 */
   @media screen and (max-width: 768px) {
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
     select,
@@ -84,6 +95,12 @@
   --color-border: var(--color-border);
   --color-danger: var(--color-danger);
   --color-success: var(--color-success);
+
+  --color-accent-purple: var(--color-accent-purple);
+  --color-accent-pink: var(--color-accent-pink);
+  --color-accent-blue: var(--color-accent-blue);
+  --color-accent-orange: var(--color-accent-orange);
+  --color-accent-green: var(--color-accent-green);
 }
 
 /* 常用原子工具類 (Tailwind 4 Utility) */
