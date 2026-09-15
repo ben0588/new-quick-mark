@@ -1,24 +1,30 @@
-import { get, set, del } from 'idb-keyval';
-import { BookmarkItem, TagItem, ViewMode, BackupData, TagColor } from '@/types/bookmark';
+import { get, set, del } from "idb-keyval";
+import {
+  BookmarkItem,
+  TagItem,
+  ViewMode,
+  BackupData,
+  TagColor,
+} from "@/types/bookmark";
 
 /**
  * IndexedDB 鍵值常數定義
  */
 const STORAGE_KEYS = {
-  BOOKMARKS: 'quickmark_bookmarks',
-  TAGS: 'quickmark_tags',
-  VIEW_MODE: 'quickmark_view_mode',
+  BOOKMARKS: "quickmark_bookmarks",
+  TAGS: "quickmark_tags",
+  VIEW_MODE: "quickmark_view_mode",
 } as const;
 
 /**
  * 預設標籤資料集：涵蓋 Webflow 5 色色票
  */
 export const DEFAULT_TAGS: TagItem[] = [
-  { name: '開發', color: 'blue', createdAt: 1700000000000 },
-  { name: '設計', color: 'pink', createdAt: 1700000001000 },
-  { name: '工具', color: 'green', createdAt: 1700000002000 },
-  { name: '框架', color: 'purple', createdAt: 1700000003000 },
-  { name: '雲端', color: 'orange', createdAt: 1700000004000 },
+  { name: "開發", color: "blue", createdAt: 1700000000000 },
+  { name: "設計", color: "pink", createdAt: 1700000001000 },
+  { name: "工具", color: "green", createdAt: 1700000002000 },
+  { name: "框架", color: "purple", createdAt: 1700000003000 },
+  { name: "雲端", color: "orange", createdAt: 1700000004000 },
 ];
 
 /**
@@ -26,70 +32,78 @@ export const DEFAULT_TAGS: TagItem[] = [
  */
 export const SAMPLE_BOOKMARKS: BookmarkItem[] = [
   {
-    id: 'sample-1',
-    url: 'https://github.com',
-    title: 'GitHub',
-    description: '世界領先的軟體開發平台，用於版本控制與程式碼託管協作。',
-    image: 'https://images.ctfassets.net/8aevphvgewt8/4pe4eOtUJ0ARpZRE4fNekf/f52b1f9c52f059a33170229883731ed0/GH-Homepage-Universe-img.png',
-    favicon: 'https://github.githubassets.com/favicons/favicon.png',
-    domain: 'github.com',
-    tags: ['開發', '工具'],
+    id: "sample-1",
+    url: "https://github.com",
+    title: "GitHub",
+    description: "世界領先的軟體開發平台，用於版本控制與程式碼託管協作。",
+    image:
+      "https://images.ctfassets.net/8aevphvgewt8/4pe4eOtUJ0ARpZRE4fNekf/f52b1f9c52f059a33170229883731ed0/GH-Homepage-Universe-img.png",
+    favicon: "https://github.githubassets.com/favicons/favicon.png",
+    domain: "github.com",
+    tags: ["開發", "工具"],
     isPinned: true,
     clickCount: 12,
     createdAt: Date.now() - 3600000 * 24 * 3,
     updatedAt: Date.now() - 3600000 * 24 * 3,
   },
   {
-    id: 'sample-2',
-    url: 'https://nextjs.org',
-    title: 'Next.js by Vercel - The React Framework',
-    description: '用於建構全端 Web 應用程式的 React 框架，提供強大路由、SSR 與最佳化體驗。',
-    image: 'https://h8dxkfmaphn8o0p3.public.blob.vercel-storage.com/nextjs/twitter-card.png',
-    favicon: 'https://nextjs.org/favicon.ico',
-    domain: 'nextjs.org',
-    tags: ['開發', '框架'],
+    id: "sample-2",
+    url: "https://nextjs.org",
+    title: "Next.js by Vercel - The React Framework",
+    description:
+      "用於建構全端 Web 應用程式的 React 框架，提供強大路由、SSR 與最佳化體驗。",
+    image:
+      "https://h8dxkfmaphn8o0p3.public.blob.vercel-storage.com/nextjs/twitter-card.png",
+    favicon: "https://nextjs.org/favicon.ico",
+    domain: "nextjs.org",
+    tags: ["開發", "框架"],
     isPinned: true,
     clickCount: 8,
     createdAt: Date.now() - 3600000 * 24 * 2,
     updatedAt: Date.now() - 3600000 * 24 * 2,
   },
   {
-    id: 'sample-3',
-    url: 'https://www.figma.com',
-    title: 'Figma: The Collaborative Interface Design Tool',
-    description: '強大且直覺的介面設計與協作工具，串聯設計師與開發團隊的最佳工作流。',
-    image: 'https://cdn.sanity.io/images/599r6htc/localized/46a76c802176eb17b04e12108de7e7e0f3736dc6-1024x512.png',
-    favicon: 'https://static.figma.com/app/icon/1/favicon.png',
-    domain: 'figma.com',
-    tags: ['設計', '工具'],
+    id: "sample-3",
+    url: "https://www.figma.com",
+    title: "Figma: The Collaborative Interface Design Tool",
+    description:
+      "強大且直覺的介面設計與協作工具，串聯設計師與開發團隊的最佳工作流。",
+    image:
+      "https://cdn.sanity.io/images/599r6htc/regionalized/b08d37520f7d5ad8d6562975b5932dd2d9a862bb-1200x630.gif?w=1200&amp;q=70&amp;fit=max&amp;auto=format",
+    favicon: "https://static.figma.com/app/icon/1/favicon.png",
+    domain: "figma.com",
+    tags: ["設計", "工具"],
     isPinned: false,
     clickCount: 5,
     createdAt: Date.now() - 3600000 * 24 * 1,
     updatedAt: Date.now() - 3600000 * 24 * 1,
   },
   {
-    id: 'sample-4',
-    url: 'https://tailwindcss.com',
-    title: 'Tailwind CSS - Rapidly build modern websites',
-    description: '以原子化 Utility 為核心的現代 CSS 框架，讓前端介面開發更快速乾淨。',
-    image: 'https://tailwindcss.com/api/og?path=%2F',
-    favicon: 'https://tailwindcss.com/favicons/favicon.ico',
-    domain: 'tailwindcss.com',
-    tags: ['開發', '工具'],
+    id: "sample-4",
+    url: "https://tailwindcss.com",
+    title: "Tailwind CSS - Rapidly build modern websites",
+    description:
+      "以原子化 Utility 為核心的現代 CSS 框架，讓前端介面開發更快速乾淨。",
+    image: "https://tailwindcss.com/api/og?path=%2F",
+    favicon: "https://tailwindcss.com/favicons/favicon.ico",
+    domain: "tailwindcss.com",
+    tags: ["開發", "工具"],
     isPinned: false,
     clickCount: 3,
     createdAt: Date.now() - 3600000 * 12,
     updatedAt: Date.now() - 3600000 * 12,
   },
   {
-    id: 'sample-5',
-    url: 'https://vercel.com',
-    title: 'Vercel: Build and deploy the best Web experiences',
-    description: '現代前端雲端部署平台，讓全球團隊秒級佈署與極速擴展靜態及無伺服器網站。',
-    image: 'https://lishhsx6kmthaacj.public.blob.vercel-storage.com/og-home-not-x.png',
-    favicon: 'https://vercel.com/favicon.ico',
-    domain: 'vercel.com',
-    tags: ['雲端', '工具'],
+    id: "sample-5",
+    url: "https://vercel.com",
+    title: "Vercel: Build and deploy the best Web experiences",
+    description:
+      "現代前端雲端部署平台，讓全球團隊秒級佈署與極速擴展靜態及無伺服器網站。",
+    image:
+      "https://lishhsx6kmthaacj.public.blob.vercel-storage.com/og-home-not-x.png",
+    favicon: "https://vercel.com/favicon.ico",
+    domain: "vercel.com",
+    tags: ["雲端", "工具"],
     isPinned: false,
     clickCount: 4,
     createdAt: Date.now() - 3600000 * 5,
@@ -106,7 +120,7 @@ export async function getBookmarks(): Promise<BookmarkItem[]> {
     const data = await get<BookmarkItem[]>(STORAGE_KEYS.BOOKMARKS);
     return Array.isArray(data) ? data : [];
   } catch (error) {
-    console.error('Failed to get bookmarks from IndexedDB:', error);
+    console.error("Failed to get bookmarks from IndexedDB:", error);
     return [];
   }
 }
@@ -126,7 +140,9 @@ export async function saveBookmarksList(items: BookmarkItem[]): Promise<void> {
  * @param {BookmarkItem} item 欲儲存的書籤物件
  * @returns {Promise<BookmarkItem[]>} 更新後的完整書籤清單
  */
-export async function saveBookmark(item: BookmarkItem): Promise<BookmarkItem[]> {
+export async function saveBookmark(
+  item: BookmarkItem,
+): Promise<BookmarkItem[]> {
   const current = await getBookmarks();
   const index = current.findIndex((b) => b.id === item.id);
   let updated: BookmarkItem[];
@@ -161,7 +177,9 @@ export async function deleteBookmark(id: string): Promise<BookmarkItem[]> {
  */
 export async function togglePinBookmark(id: string): Promise<BookmarkItem[]> {
   const current = await getBookmarks();
-  const updated = current.map((b) => (b.id === id ? { ...b, isPinned: !b.isPinned, updatedAt: Date.now() } : b));
+  const updated = current.map((b) =>
+    b.id === id ? { ...b, isPinned: !b.isPinned, updatedAt: Date.now() } : b,
+  );
   await saveBookmarksList(updated);
   return updated;
 }
@@ -173,7 +191,9 @@ export async function togglePinBookmark(id: string): Promise<BookmarkItem[]> {
  */
 export async function incrementClickCount(id: string): Promise<BookmarkItem[]> {
   const current = await getBookmarks();
-  const updated = current.map((b) => (b.id === id ? { ...b, clickCount: (b.clickCount || 0) + 1 } : b));
+  const updated = current.map((b) =>
+    b.id === id ? { ...b, clickCount: (b.clickCount || 0) + 1 } : b,
+  );
   await saveBookmarksList(updated);
   return updated;
 }
@@ -190,7 +210,7 @@ export async function getTags(): Promise<TagItem[]> {
     }
     return DEFAULT_TAGS;
   } catch (error) {
-    console.error('Failed to get tags from IndexedDB:', error);
+    console.error("Failed to get tags from IndexedDB:", error);
     return DEFAULT_TAGS;
   }
 }
@@ -210,7 +230,9 @@ export async function saveTagsList(items: TagItem[]): Promise<void> {
  */
 export async function saveTag(tag: TagItem): Promise<TagItem[]> {
   const current = await getTags();
-  const index = current.findIndex((t) => t.name.toLowerCase() === tag.name.toLowerCase());
+  const index = current.findIndex(
+    (t) => t.name.toLowerCase() === tag.name.toLowerCase(),
+  );
   let updated: TagItem[];
 
   if (index >= 0) {
@@ -235,11 +257,11 @@ export async function saveTag(tag: TagItem): Promise<TagItem[]> {
 export async function updateTag(
   oldName: string,
   newName: string,
-  newColor: TagColor
+  newColor: TagColor,
 ): Promise<{ tags: TagItem[]; bookmarks: BookmarkItem[] }> {
   const currentTags = await getTags();
   const updatedTags = currentTags.map((t) =>
-    t.name === oldName ? { ...t, name: newName.trim(), color: newColor } : t
+    t.name === oldName ? { ...t, name: newName.trim(), color: newColor } : t,
   );
   await saveTagsList(updatedTags);
 
@@ -259,7 +281,9 @@ export async function updateTag(
  * @param {string} tagName 欲刪除的標籤名稱
  * @returns {Promise<{ tags: TagItem[]; bookmarks: BookmarkItem[] }>} 更新後的標籤與書籤
  */
-export async function deleteTag(tagName: string): Promise<{ tags: TagItem[]; bookmarks: BookmarkItem[] }> {
+export async function deleteTag(
+  tagName: string,
+): Promise<{ tags: TagItem[]; bookmarks: BookmarkItem[] }> {
   const currentTags = await getTags();
   const updatedTags = currentTags.filter((t) => t.name !== tagName);
   await saveTagsList(updatedTags);
@@ -281,12 +305,12 @@ export async function deleteTag(tagName: string): Promise<{ tags: TagItem[]; boo
 export async function getViewMode(): Promise<ViewMode> {
   try {
     const mode = await get<ViewMode>(STORAGE_KEYS.VIEW_MODE);
-    if (mode === 'compact-grid' || mode === 'list' || mode === 'rich-grid') {
+    if (mode === "compact-grid" || mode === "list" || mode === "rich-grid") {
       return mode;
     }
-    return 'rich-grid';
+    return "rich-grid";
   } catch {
-    return 'rich-grid';
+    return "rich-grid";
   }
 }
 
@@ -322,18 +346,24 @@ export async function exportBackupJson(): Promise<string> {
  */
 export async function importBackupJson(
   jsonString: string,
-  mode: 'merge' | 'overwrite'
+  mode: "merge" | "overwrite",
 ): Promise<{ success: boolean; count: number; message: string }> {
   try {
     const parsed = JSON.parse(jsonString) as Partial<BackupData>;
     if (!parsed || !Array.isArray(parsed.bookmarks)) {
-      return { success: false, count: 0, message: 'JSON 格式不正確，缺少 bookmarks 陣列。' };
+      return {
+        success: false,
+        count: 0,
+        message: "JSON 格式不正確，缺少 bookmarks 陣列。",
+      };
     }
 
-    const importedBookmarks = parsed.bookmarks.filter((b) => b && b.url && b.title);
+    const importedBookmarks = parsed.bookmarks.filter(
+      (b) => b && b.url && b.title,
+    );
     const importedTags = Array.isArray(parsed.tags) ? parsed.tags : [];
 
-    if (mode === 'overwrite') {
+    if (mode === "overwrite") {
       await saveBookmarksList(importedBookmarks);
       if (importedTags.length > 0) {
         await saveTagsList(importedTags);
@@ -377,7 +407,11 @@ export async function importBackupJson(
       message: `成功合併匯入！現有總書籤數：${mergedBookmarks.length} 筆。`,
     };
   } catch (err) {
-    return { success: false, count: 0, message: `解析 JSON 失敗: ${(err as Error).message}` };
+    return {
+      success: false,
+      count: 0,
+      message: `解析 JSON 失敗: ${(err as Error).message}`,
+    };
   }
 }
 
@@ -385,7 +419,10 @@ export async function importBackupJson(
  * 寫入精選示範資料（GitHub、Next.js、Figma、Tailwind CSS、Vercel）
  * @returns {Promise<{ bookmarks: BookmarkItem[]; tags: TagItem[] }>}
  */
-export async function seedSampleData(): Promise<{ bookmarks: BookmarkItem[]; tags: TagItem[] }> {
+export async function seedSampleData(): Promise<{
+  bookmarks: BookmarkItem[];
+  tags: TagItem[];
+}> {
   await saveBookmarksList(SAMPLE_BOOKMARKS);
   await saveTagsList(DEFAULT_TAGS);
   return { bookmarks: SAMPLE_BOOKMARKS, tags: DEFAULT_TAGS };
