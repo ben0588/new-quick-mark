@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { TagX } from 'lucide-react';
 import { TagItem } from '@/types/bookmark';
 import { TAG_COLORS } from '@/lib/metadata';
 
@@ -9,12 +10,18 @@ interface TagFilterBarProps {
   tags: TagItem[];
   /** 目前使用者已選中進行過濾的標籤名稱陣列 */
   selectedTags: string[];
+  /** 是否開啟「無標籤」篩選 */
+  filterUntagged: boolean;
+  /** 切換「無標籤」篩選狀態之回調函式 */
+  onToggleUntagged: () => void;
   /** 點擊標籤時的切換篩選回調函式（已選中則取消，未選中則加入） */
   onToggleTag: (tagName: string) => void;
   /** 清除所有已選標籤並還原為顯示全體書籤的回調函式 */
   onClearTags: () => void;
   /** 每個標籤名稱對應的現存書籤計數字典（例如 { "開發": 3 }） */
   tagCounts: Record<string, number>;
+  /** 無標籤之書籤計數 */
+  untaggedCount: number;
   /** 目前書籤總數 */
   totalCount: number;
 }
@@ -24,26 +31,29 @@ interface TagFilterBarProps {
  *
  * 【功能說明】：
  * - 提供橫向滑動列（使用 `no-scrollbar` 隱藏原生滾動條維持極簡視覺）。
- * - 第一個膠囊為「全部 (All)」，顯示總書籤數，點選後清除所有篩選條件。
+ * - 狀態膠囊包含「全部 (All)」與「無標籤 (Untagged)」，便於快速檢索未分類項目進行編輯。
  * - 後續膠囊代表各個自訂標籤，附帶該標籤的 5 色光譜圓點指示器與使用次數。
  * - 選中時呈現高對比色票反饋。
  */
 export function TagFilterBar({
   tags,
   selectedTags,
+  filterUntagged,
+  onToggleUntagged,
   onToggleTag,
   onClearTags,
   tagCounts,
+  untaggedCount,
   totalCount,
 }: TagFilterBarProps) {
   /**
-   * 點選「全部」按鈕：清除所有目前選取的篩選標籤
+   * 點選「全部」按鈕：清除所有目前選取的篩選標籤與無標籤過濾
    */
   function handleSelectAll() {
     onClearTags();
   }
 
-  const isAllSelected = selectedTags.length === 0;
+  const isAllSelected = selectedTags.length === 0 && !filterUntagged;
 
   return (
     <div className="w-full border-b border-border bg-background/50 py-2.5">
@@ -70,6 +80,34 @@ export function TagFilterBar({
               {totalCount}
             </span>
           </button>
+
+          {/* 「無標籤」膠囊按鈕 */}
+          <button
+            type="button"
+            onClick={onToggleUntagged}
+            className={`h-7 px-2.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all active:scale-95 border ${
+              filterUntagged
+                ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                : 'bg-muted/60 text-card-foreground border-border hover:bg-muted'
+            }`}
+          >
+            <TagX className="w-3 h-3 stroke-[2] shrink-0" />
+            <span>無標籤</span>
+            <span
+              className={`text-[10px] px-1 py-0.2 rounded-full font-mono ${
+                filterUntagged
+                  ? 'bg-primary-foreground/20 text-primary-foreground'
+                  : 'bg-border text-muted-foreground'
+              }`}
+            >
+              {untaggedCount}
+            </span>
+          </button>
+
+          {/* 分隔線 (區隔狀態篩選與自訂標籤) */}
+          {tags.length > 0 && (
+            <div className="h-4 w-px bg-border shrink-0 mx-0.5" />
+          )}
 
           {/* 各個 5 色標籤膠囊 */}
           {tags.map((tag) => {

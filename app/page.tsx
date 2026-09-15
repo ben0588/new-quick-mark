@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { BookmarkItem, TagItem, ViewMode, SortOption, TagColor } from '@/types/bookmark';
+import { BookmarkItem, TagItem, TagColor } from '@/types/bookmark';
 import {
   getBookmarks,
   saveBookmark,
@@ -13,10 +13,9 @@ import {
   updateTag,
   deleteTag,
   getViewMode,
-  saveViewMode,
   seedSampleData,
 } from '@/lib/storage';
-import { Header } from '@/components/Header';
+import { useBookmarkContext } from '@/contexts/BookmarkContext';
 import { TagFilterBar } from '@/components/TagFilterBar';
 import { RichGridCard } from '@/components/cards/RichGridCard';
 import { CompactGridCard } from '@/components/cards/CompactGridCard';
@@ -40,15 +39,26 @@ export default function HomePage() {
   // 水合完成標記（確保只有在客戶端掛載後才讀取 IndexedDB）
   const [hasMounted, setHasMounted] = useState(false);
 
+  // 全域共享介面狀態（自 BookmarkContext 讀取，與 Header 雙向同步）
+  const {
+    searchQuery,
+    setSearchQuery,
+    viewMode,
+    setViewMode,
+    sortOption,
+    setTotalBookmarks,
+    registerOpenAddModal,
+    registerOpenTagModal,
+    registerOpenBackupModal,
+  } = useBookmarkContext();
+
   // 核心資料狀態
   const [bookmarks, setBookmarks] = useState<BookmarkItem[]>([]);
   const [tags, setTags] = useState<TagItem[]>([]);
 
-  // 介面檢視與過濾狀態
-  const [viewMode, setViewMode] = useState<ViewMode>('rich-grid');
-  const [sortOption, setSortOption] = useState<SortOption>('newest');
-  const [searchQuery, setSearchQuery] = useState('');
+  // 標籤多選過濾狀態與無標籤過濾
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [filterUntagged, setFilterUntagged] = useState(false);
 
   // 彈窗開關與當前編輯書籤狀態
   const [isBookmarkModalOpen, setIsBookmarkModalOpen] = useState(false);
@@ -79,7 +89,26 @@ export default function HomePage() {
       }
     }
     initData();
-  }, []);
+  }, [setViewMode]);
+
+  // 同步書籤總數至全域 Context 供 Header 呈現
+  useEffect(() => {
+    setTotalBookmarks(bookmarks.length);
+  }, [bookmarks.length, setTotalBookmarks]);
+
+  // 註冊彈窗控制回調函式至全域 Context，使 Header 按鈕能遠端開啟首頁對應彈窗
+  useEffect(() => {
+    registerOpenAddModal(() => {
+      setEditingBookmark(null);
+      setIsBookmarkModalOpen(true);
+    });
+    registerOpenTagModal(() => {
+      setIsTagModalOpen(true);
+    });
+    registerOpenBackupModal(() => {
+      setIsBackupModalOpen(true);
+    });
+  }, [registerOpenAddModal, registerOpenTagModal, registerOpenBackupModal]);
 
   /**
    * 計算每個標籤在目前書籤庫中的出現次數頻率字典
@@ -98,9 +127,16 @@ export default function HomePage() {
   }, [bookmarks]);
 
   /**
+   * 計算目前書籤庫中「尚未設定任何標籤」的書籤數量
+   */
+  const untaggedCount = useMemo(() => {
+    return bookmarks.filter((b) => !b.tags || b.tags.length === 0).length;
+  }, [bookmarks]);
+
+  /**
    * 書籤即時多維篩選與排序計算：
    * 1. 搜尋過濾：同時檢查標題、描述、網域、完整網址與所屬標籤。
-   * 2. 標籤篩選：符合任一已選中標籤即納入（OR 邏輯）。
+   * 2. 標籤篩選：支援自訂標籤篩選或「無標籤」快速檢索模式。
    * 3. 排序規則：置頂項目 (isPinned) 永遠優先置於首位，次層依據使用者所選規則（最新、最早、最多點擊、標題 A-Z）排列。
    */
   const filteredBookmarks = useMemo(() => {
@@ -119,8 +155,10 @@ export default function HomePage() {
       );
     }
 
-    // (2) 標籤過濾
-    if (selectedTags.length > 0) {
+    // (2) 標籤過濾：若開啟「無標籤」則篩選無 tags 書籤；若選中標籤則依 OR 邏輯篩選
+    if (filterUntagged) {
+      result = result.filter((b) => !b.tags || b.tags.length === 0);
+    } else if (selectedTags.length > 0) {
       result = result.filter((b) =>
         b.tags && selectedTags.some((tag) => b.tags.includes(tag))
       );
@@ -148,13 +186,29 @@ export default function HomePage() {
     });
 
     return result;
-  }, [bookmarks, searchQuery, selectedTags, sortOption]);
+  }, [bookmarks, searchQuery, selectedTags, filterUntagged, sortOption]);
 
   /**
-   * 切換選取指定篩選標籤
+   * 切換「無標籤」篩選狀態：
+   * 開啟時自動清除其他已選標籤，使使用者專注於未分類書籤的整理與補標。
+   */
+  function handleToggleUntagged() {
+    setFilterUntagged((prev) => {
+      const next = !prev;
+      if (next) {
+        setSelectedTags([]);
+      }
+      return next;
+    });
+  }
+
+  /**
+   * 切換選取指定篩選標籤：
+   * 自動關閉「無標籤」篩選並切換特定標籤。
    * @param {string} tagName 標籤名稱
    */
   function handleToggleTagFilter(tagName: string) {
+    setFilterUntagged(false);
     if (selectedTags.includes(tagName)) {
       setSelectedTags(selectedTags.filter((t) => t !== tagName));
     } else {
@@ -163,20 +217,13 @@ export default function HomePage() {
   }
 
   /**
-   * 重設並清除所有標籤篩選條件
+   * 重設並清除所有標籤篩選條件（包含自訂標籤與無標籤過濾）
    */
   function handleClearTags() {
     setSelectedTags([]);
+    setFilterUntagged(false);
   }
 
-  /**
-   * 切換檢視模式並持久化儲存至 IndexedDB
-   * @param {ViewMode} mode 'rich-grid' | 'compact-grid' | 'list'
-   */
-  function handleViewModeChange(mode: ViewMode) {
-    setViewMode(mode);
-    saveViewMode(mode);
-  }
 
   /**
    * 點擊開啟書籤網站：
@@ -323,18 +370,12 @@ export default function HomePage() {
     setTags(seeded.tags);
   }
 
-  // 水合防護屏障：在客戶端掛載完成前呈現骨架載入動畫，避免 SSR 閃爍
+  // 水合防護屏障：在客戶端掛載完成前呈現內容區骨架動畫
   if (!hasMounted) {
     return (
-      <div className="min-h-screen flex flex-col bg-background text-foreground">
-        <div className="h-16 border-b border-border bg-background flex items-center justify-between px-6">
-          <div className="w-28 h-6 bg-muted rounded-sm animate-pulse" />
-          <div className="w-48 h-8 bg-muted rounded-sm animate-pulse" />
-        </div>
-        <div className="flex-1 flex flex-col items-center justify-center p-8">
-          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground mb-2" />
-          <span className="text-xs text-muted-foreground">正在載入 QuickMark 本地儲存庫...</span>
-        </div>
+      <div className="flex-1 flex flex-col items-center justify-center p-12">
+        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground mb-2" />
+        <span className="text-xs text-muted-foreground">正在載入 QuickMark 本地儲存庫...</span>
       </div>
     );
   }
@@ -343,36 +384,18 @@ export default function HomePage() {
   const isSearchEmpty = !isDatabaseEmpty && filteredBookmarks.length === 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
-      {/* 頂部全域導覽列 */}
-      <Header
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        viewMode={viewMode}
-        onViewModeChange={handleViewModeChange}
-        sortOption={sortOption}
-        onSortOptionChange={setSortOption}
-        onOpenAddModal={function () {
-          setEditingBookmark(null);
-          setIsBookmarkModalOpen(true);
-        }}
-        onOpenTagModal={function () {
-          setIsTagModalOpen(true);
-        }}
-        onOpenBackupModal={function () {
-          setIsBackupModalOpen(true);
-        }}
-        totalBookmarks={bookmarks.length}
-      />
-
+    <div className="flex-1 flex flex-col">
       {/* 5 色標籤水平滑動篩選列 (當資料庫有書籤時展示) */}
       {!isDatabaseEmpty && (
         <TagFilterBar
           tags={tags}
           selectedTags={selectedTags}
+          filterUntagged={filterUntagged}
+          onToggleUntagged={handleToggleUntagged}
           onToggleTag={handleToggleTagFilter}
           onClearTags={handleClearTags}
           tagCounts={tagCounts}
+          untaggedCount={untaggedCount}
           totalCount={bookmarks.length}
         />
       )}
@@ -397,6 +420,7 @@ export default function HomePage() {
             onClearSearch={function () {
               setSearchQuery('');
               setSelectedTags([]);
+              setFilterUntagged(false);
             }}
             onOpenAddModal={function () {
               setEditingBookmark(null);
@@ -412,6 +436,11 @@ export default function HomePage() {
                 <span>
                   共顯示 <strong className="text-foreground">{filteredBookmarks.length}</strong> 個書籤
                 </span>
+                {filterUntagged && (
+                  <span className="text-[11px] bg-muted px-2 py-0.5 rounded-sm border border-border">
+                    已套用：無標籤篩選
+                  </span>
+                )}
                 {selectedTags.length > 0 && (
                   <span className="text-[11px] bg-muted px-2 py-0.5 rounded-sm border border-border">
                     已套用 {selectedTags.length} 個標籤篩選
@@ -425,7 +454,7 @@ export default function HomePage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {filteredBookmarks.map((bookmark) => (
                   <RichGridCard
-                    key={bookmark.id}
+                    key={`${bookmark.id}-${bookmark.updatedAt || 0}`}
                     bookmark={bookmark}
                     allTags={tags}
                     onOpenUrl={handleOpenUrl}
@@ -442,7 +471,7 @@ export default function HomePage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                 {filteredBookmarks.map((bookmark) => (
                   <CompactGridCard
-                    key={bookmark.id}
+                    key={`${bookmark.id}-${bookmark.updatedAt || 0}`}
                     bookmark={bookmark}
                     allTags={tags}
                     onOpenUrl={handleOpenUrl}
@@ -459,7 +488,7 @@ export default function HomePage() {
               <div className="bg-card border border-border rounded-md overflow-hidden divide-y divide-border/60 shadow-xs">
                 {filteredBookmarks.map((bookmark) => (
                   <ListViewRow
-                    key={bookmark.id}
+                    key={`${bookmark.id}-${bookmark.updatedAt || 0}`}
                     bookmark={bookmark}
                     allTags={tags}
                     onOpenUrl={handleOpenUrl}

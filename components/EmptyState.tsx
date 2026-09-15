@@ -39,7 +39,13 @@ export function EmptyState({
         </div>
         <h3 className="font-semibold text-base text-foreground mb-1">找不到相關書籤</h3>
         <p className="text-xs text-muted-foreground max-w-sm mb-4">
-          找不到包含「<span className="font-medium text-foreground">{searchQuery}</span>」的書籤，請嘗試更換關鍵字或清除標籤篩選。
+          {searchQuery ? (
+            <>
+              找不到包含「<span className="font-medium text-foreground">{searchQuery}</span>」的書籤，請嘗試更換關鍵字或清除標籤篩選。
+            </>
+          ) : (
+            '當前篩選條件下查無符合的書籤，請嘗試切換其他標籤或重設篩選。'
+          )}
         </p>
         {onClearSearch && (
           <button

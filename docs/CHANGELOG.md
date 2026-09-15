@@ -8,9 +8,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **品牌識別圖示補齊與全站整合 (`public/`, `app/`, `components/layout/Header.tsx`, `app/layout.tsx`)**：
+  - **全套品牌與 PWA 圖標上線**：補齊並啟用正式品牌圖標，包含 `public/logo.svg`（現代向量圖標）、`app/favicon.ico`（多尺寸瀏覽器分頁圖標）、`public/apple-touch-icon.png`（iOS 180x180 主畫面圖示）、`public/icon-192.png` / `public/icon-512.png`（PWA 應用標準與啟動畫面圖標），以及 `public/og-image.png`（1200x630 OpenGraph 社群分享封面大卡）。
+  - **Header 品牌標誌連動**：將頂部導覽列原先的 Lucide 預設圖標升級為原生 `next/image` 載入 `/logo.svg`，保持分頁圖標與前台品牌視覺完全統一。
+  - **Metadata 與 Manifest 配置強化**：於 `app/layout.tsx` 明確配置包含 `.ico` 與 `.svg` 的陣列式 `icons` 宣告，並連結 `manifest.webmanifest`，提升各平台相容性。
+
+### Changed
+- **卡片圖片即時刷新與防盜鏈 (Hotlink) 防護優化 (`components/cards/`, `components/BookmarkModal.tsx`, `app/page.tsx`)**：
+  - **錯誤狀態自動重置 (Error State Reset)**：在 `RichGridCard`、`CompactGridCard` 與 `ListViewRow` 增加 `useEffect` 監聽 `bookmark.image`、`bookmark.favicon` 與 `bookmark.updatedAt`，當書籤資料更新時立即重置 `imgError` 與 `faviconError`，徹底解決編輯更換圖片後卡片未立即刷新、停留在 Globe 保底圖標的延後更新問題。
+  - **防盜鏈標頭加入 (`referrerPolicy="no-referrer"`)**：為所有卡片封面圖、Favicon 及彈窗預覽圖加上 `referrerPolicy="no-referrer"` 與 `loading="lazy"`，防止外部網站因 Referer 阻擋而回傳 403 Forbidden 導致破圖。
+  - **精準更新渲染 Key**：在 `app/page.tsx` 三種視圖迴圈中將 Key 升級為 `${bookmark.id}-${bookmark.updatedAt || 0}`，確保資料儲存後即刻觸發局部 DOM 重新繪製。
+  - **未分類檢索膠囊**：於水平滑動標籤列提供「無標籤」狀態膠囊（附帶 `TagX` 圖示與動態未標記計數），點擊即過濾無 `tags` 屬性或標籤為空之書籤。
+  - **智慧互斥與專注補標體驗**：選取「無標籤」時自動清空其他標籤篩選，使使用者在整理書籤庫時能集中檢視未分類項目並逐一補標；一旦編輯書籤加上標籤並儲存，該書籤即時移出無標籤視圖，未標記計數同步遞減。
+  - **查無結果友善描述 (`components/EmptyState.tsx`)**：微調空狀態說明，在無搜尋關鍵字但篩選查無資料時，顯示相應的引導提示。
+- **QuickMark 全域 Layout 重構、永遠釘底 Footer 與 /privacy 隱私權承諾頁面**：
+  - **全域 App Shell (`app/layout.tsx`)**：將 `Header` 與 `Footer` 統一整合至最外層版面，透過 `flex min-h-screen flex-col` 與 `main (flex-1)`，確保不論頁面內容多寡，`Footer` 永遠穩定釘在畫面底部，不擠壓內容。
+  - **雙段式純粹主題切換 (`components/ThemeProvider.tsx`, `Header.tsx`)**：改以純粹 React Context 提供極簡「淺色 ☀️ <-> 曜石黑深色 🌙」雙段直接切換，預設淺色，捨棄舊式 HTML IIFE 字串注入，並將切換鈕移至檢視模式左側。
+  - **全域書籤狀態共享 (`contexts/BookmarkContext.tsx`)**：將搜尋關鍵字、視圖切換、排序規則及彈窗委派函式抽取至全域 Context，使 Header 擺脫與首頁的硬編碼依賴。
+  - **子頁面 Header 自動簡約適配**：透過 `usePathname()` 偵測路由，在 `/privacy` 時自動隱藏搜尋列與操作按鈕，轉換為「Logo + 主題切換 + 返回書籤庫」輕量導航。
+  - **隱私權承諾頁面 (`app/privacy/page.tsx`)**：嚴格遵循 `docs/DESIGN.md` Webflow 曜石黑美學，展示 100% 本地儲存 (IndexedDB)、OpenGraph 即時代理、零 Cookie 追蹤，以及 **Vercel Web Analytics 匿名流量統計（無 Cookie、不記錄 IP、24 小時自動捨棄，附官方政策鏈結）**。
+  - **極簡單行頁尾 (`components/Footer.tsx`)**：更新為 QuickMark 快標品牌標註、隱私權頁面捷徑、本地離線儲存標記與安全邊界相容。
+  - **Sitemap 同步 (`app/sitemap.ts`)**：加入 `/privacy` 路由索引宣告。
 - **QuickMark Phase 2 功能擴充與體驗優化完整上線**：
   - **精準卡片點擊模式 (`CompactGridCard`, `RichGridCard`, `ListViewRow`)**：解除全卡片/全行強制跳轉，點擊卡片空白處不觸發任何跳轉，僅點擊「標題」或「外部連結圖示 (↗)」才另開分頁，避免誤觸。
-  - **三段式深淺主題切換 (`Header`, `layout.tsx`)**：支援「跟隨系統 (System) / 淺色 (Light) / 深色 (Dark)」三段式切換，並於 `<head>` 注入防閃爍行內腳本，解決深淺主題切換時的白色閃爍。
   - **SweetAlert2 曜石黑二次確認彈窗 (`lib/swal.ts`)**：全面替換瀏覽器原生 `window.confirm`，客製化 Webflow 曜石黑（`#080808` / `#141416`）與危險紅警告色對話框，應用於書籤刪除與標籤刪除。
   - **SEO 標籤修復、WebApplication JSON-LD 與 Sitemap 精簡**：修復 `layout.tsx` 中殘留的模板文字，配置 `WebApplication` 結構化資料，精簡 `sitemap.ts` 為純粹根路徑，並保持 `robots.ts` 私有工具防爬蟲設定。
   - **極簡錯誤處理頁面 (`app/not-found.tsx`, `app/global-error.tsx`)**：建立專屬 Webflow 曜石黑美學的 404 找不到頁面與系統崩潰全局防護頁面。

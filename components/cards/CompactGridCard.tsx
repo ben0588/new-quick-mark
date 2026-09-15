@@ -1,7 +1,7 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Pin,
   PinOff,
@@ -48,6 +48,11 @@ export function CompactGridCard({
   // Favicon 載入失敗標記
   const [faviconError, setFaviconError] = useState(false);
 
+  // 當傳入的 Favicon 網址或更新時間變更時，立即重置錯誤狀態，確保即時刷新
+  useEffect(() => {
+    setFaviconError(false);
+  }, [bookmark.favicon, bookmark.updatedAt]);
+
   /**
    * 處理釘選/取消釘選
    */
@@ -89,6 +94,7 @@ export function CompactGridCard({
                 <img
                   src={bookmark.favicon}
                   alt=""
+                  referrerPolicy="no-referrer"
                   onError={function () {
                     setFaviconError(true);
                   }}

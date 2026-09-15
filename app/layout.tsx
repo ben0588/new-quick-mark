@@ -4,6 +4,11 @@ import "./globals.css";
 import { createAlternates, getSiteUrl } from "@/lib/alternatesMetadata";
 import { Analytics } from "@vercel/analytics/next";
 
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { BookmarkProvider } from "@/contexts/BookmarkContext";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -22,9 +27,15 @@ export const metadata: Metadata = {
   description:
     "專為高效率打造的個人書籤標籤管理工具，支援 IndexedDB 本機極速儲存、OpenGraph 智慧解析、5色標籤與多檢視模式。",
   alternates: createAlternates("/"),
+  manifest: "/manifest.webmanifest",
   icons: {
-    icon: "/logo.svg",
-    apple: "/apple-touch-icon.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/logo.svg", type: "image/svg+xml" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
   authors: [
     {
@@ -92,8 +103,6 @@ const jsonLd = {
   ],
 };
 
-import { ThemeProvider } from "@/components/ThemeProvider";
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -114,10 +123,14 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-background text-foreground flex min-h-full flex-col">
+      <body className="bg-background text-foreground flex min-h-screen flex-col">
         <ThemeProvider>
-          {children}
-          <Analytics />
+          <BookmarkProvider>
+            <Header />
+            <div className="flex flex-1 flex-col">{children}</div>
+            <Footer />
+            <Analytics />
+          </BookmarkProvider>
         </ThemeProvider>
       </body>
     </html>

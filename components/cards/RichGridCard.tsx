@@ -1,7 +1,7 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Pin,
   PinOff,
@@ -51,6 +51,15 @@ export function RichGridCard({
   // Favicon 圖示載入失敗標記
   const [faviconError, setFaviconError] = useState(false);
 
+  // 當傳入的圖片網址或更新時間變更時，立即重置錯誤狀態，確保即時刷新
+  useEffect(() => {
+    setImgError(false);
+  }, [bookmark.image, bookmark.updatedAt]);
+
+  useEffect(() => {
+    setFaviconError(false);
+  }, [bookmark.favicon, bookmark.updatedAt]);
+
 
   /**
    * 處理釘選/取消釘選
@@ -90,6 +99,8 @@ export function RichGridCard({
           <img
             src={bookmark.image}
             alt={bookmark.title}
+            referrerPolicy="no-referrer"
+            loading="lazy"
             onError={function () {
               setImgError(true);
             }}
@@ -154,6 +165,7 @@ export function RichGridCard({
               <img
                 src={bookmark.favicon}
                 alt=""
+                referrerPolicy="no-referrer"
                 onError={function () {
                   setFaviconError(true);
                 }}

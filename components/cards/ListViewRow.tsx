@@ -1,7 +1,7 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Pin,
   Pencil,
@@ -46,6 +46,11 @@ export function ListViewRow({
 }: ListViewRowProps) {
   // 當 Favicon 載入失敗時的降級保護狀態
   const [faviconError, setFaviconError] = useState(false);
+
+  // 當傳入的 Favicon 網址或更新時間變更時，立即重置錯誤狀態，確保即時刷新
+  useEffect(() => {
+    setFaviconError(false);
+  }, [bookmark.favicon, bookmark.updatedAt]);
 
   /**
    * 處理置頂/取消置頂點擊：
@@ -109,6 +114,7 @@ export function ListViewRow({
             <img
               src={bookmark.favicon}
               alt=""
+              referrerPolicy="no-referrer"
               onError={function () {
                 setFaviconError(true);
               }}

@@ -250,9 +250,19 @@ function BookmarkFormContent({
           <div className="p-3 bg-muted/40 rounded-sm border border-border flex items-start gap-3">
             <div className="w-20 h-14 rounded-xs bg-muted border border-border/80 shrink-0 overflow-hidden flex items-center justify-center">
               {image ? (
-                <img src={image} alt="" className="w-full h-full object-cover" />
+                <img
+                  src={image}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
               ) : favicon ? (
-                <img src={favicon} alt="" className="w-6 h-6 object-contain" />
+                <img
+                  src={favicon}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="w-6 h-6 object-contain"
+                />
               ) : (
                 <Globe className="w-6 h-6 text-muted-foreground stroke-[1.5]" />
               )}
