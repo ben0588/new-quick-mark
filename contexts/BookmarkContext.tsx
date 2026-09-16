@@ -44,6 +44,10 @@ export function BookmarkProvider({ children }: { children: React.ReactNode }) {
   const [sortOption, setSortOption] = useState<SortOption>('newest');
   const [totalBookmarks, setTotalBookmarks] = useState(0);
 
+  /**
+   * 設定當前檢視模式並持久化儲存至 IndexedDB
+   * @param {ViewMode} mode 目標檢視模式 ('rich-grid' | 'compact-grid' | 'list')
+   */
   function setViewMode(mode: ViewMode) {
     setViewModeState(mode);
     saveViewMode(mode);
@@ -54,26 +58,32 @@ export function BookmarkProvider({ children }: { children: React.ReactNode }) {
   const openTagModalRef = React.useRef<(() => void) | null>(null);
   const openBackupModalRef = React.useRef<(() => void) | null>(null);
 
+  /** 觸發開啟「新增書籤」彈窗 */
   const openAddModal = React.useCallback(() => {
     openAddModalRef.current?.();
   }, []);
 
+  /** 註冊開啟「新增書籤」彈窗之執行函式 */
   const registerOpenAddModal = React.useCallback((fn: () => void) => {
     openAddModalRef.current = fn;
   }, []);
 
+  /** 觸發開啟「標籤管理」彈窗 */
   const openTagModal = React.useCallback(() => {
     openTagModalRef.current?.();
   }, []);
 
+  /** 註冊開啟「標籤管理」彈窗之執行函式 */
   const registerOpenTagModal = React.useCallback((fn: () => void) => {
     openTagModalRef.current = fn;
   }, []);
 
+  /** 觸發開啟「備份與還原」彈窗 */
   const openBackupModal = React.useCallback(() => {
     openBackupModalRef.current?.();
   }, []);
 
+  /** 註冊開啟「備份與還原」彈窗之執行函式 */
   const registerOpenBackupModal = React.useCallback((fn: () => void) => {
     openBackupModalRef.current = fn;
   }, []);

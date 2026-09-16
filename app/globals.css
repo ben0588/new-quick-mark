@@ -53,6 +53,10 @@
     --color-accent-green: #2ee04c;
   }
 
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);

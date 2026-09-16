@@ -1,0 +1,176 @@
+{
+  "Metadata": {
+    "title": "QuickMark 快標 - 現代化個人書籤管理工具",
+    "description": "專為高效率打造的個人書籤標籤管理工具，支援 IndexedDB 本機極速儲存、OpenGraph 智慧解析、5色標籤與多檢視模式。",
+    "privacyTitle": "隱私權承諾 - QuickMark 快標",
+    "privacyDescription": "QuickMark 快標的隱私權承諾：100% 本機離線優先儲存、無 Cookie 追蹤、OpenGraph 即時代理與 Vercel 匿名造訪人次統計說明。"
+  },
+  "Common": {
+    "title": "QuickMark",
+    "badge": "快標",
+    "tagline": "現代化個人書籤管理工具",
+    "searchPlaceholder": "搜尋書籤名稱、網址、說明或標籤...",
+    "addBookmark": "新增書籤",
+    "manageTags": "標籤管理",
+    "backupRestore": "備份還原",
+    "theme": "切換主題",
+    "themeDark": "深色",
+    "themeLight": "淺色",
+    "language": "切換語言",
+    "zhTw": "繁體中文",
+    "zhTwShort": "繁中",
+    "en": "English",
+    "enShort": "EN"
+  },
+  "ViewModes": {
+    "rich": "大卡片",
+    "compact": "精簡卡片",
+    "list": "清單條列"
+  },
+  "Sort": {
+    "label": "排序方式",
+    "newest": "最新建立",
+    "oldest": "最早建立",
+    "mostClicked": "最多點擊",
+    "titleAz": "標題 A-Z"
+  },
+  "Filter": {
+    "all": "全部",
+    "pinnedOnly": "僅看釘選"
+  },
+  "Card": {
+    "visit": "開啟網站",
+    "copyLink": "複製連結",
+    "copied": "已複製！",
+    "edit": "編輯書籤",
+    "delete": "刪除書籤",
+    "pin": "釘選置頂",
+    "unpin": "取消釘選",
+    "noDescription": "無補充說明",
+    "noTags": "未指派標籤"
+  },
+  "Stats": {
+    "total": "共 {count} 筆書籤",
+    "filtered": "篩選出 {count} 筆"
+  },
+  "Empty": {
+    "noBookmarksTitle": "尚無任何書籤",
+    "noBookmarksDesc": "點擊右上角的「新增書籤」按鈕，開始建立您的專屬高效書籤庫吧！",
+    "noResultsTitle": "找不到相符的書籤",
+    "noResultsDesc": "嘗試更換搜尋關鍵字，或切換上方標籤篩選條件。",
+    "clearFilter": "重設搜尋與標籤",
+    "createFirstBookmark": "建立第一筆書籤",
+    "loadSample": "載入精選示範資料"
+  },
+  "Modal": {
+    "bookmark": {
+      "addTitle": "新增書籤",
+      "editTitle": "編輯書籤",
+      "urlLabel": "網址 (URL)",
+      "urlPlaceholder": "https://example.com",
+      "fetchMeta": "智慧解析",
+      "fetchingMeta": "解析中...",
+      "autoFetchSuccess": "已成功抓取 OpenGraph 中繼資料！",
+      "autoFetchFail": "無法取得預覽，請手動填寫標題與封面圖。",
+      "titleLabel": "書籤標題",
+      "titlePlaceholder": "請輸入標題",
+      "descLabel": "說明備忘 (可選)",
+      "descPlaceholder": "記錄此網站的重點或使用場景...",
+      "tagsLabel": "分類標籤",
+      "selectTagsPlaceholder": "選擇或建立標籤...",
+      "coverLabel": "封面圖片網址 (可選)",
+      "coverPlaceholder": "https://example.com/cover.png",
+      "pinLabel": "釘選於最上方 (Pinned)",
+      "save": "儲存書籤",
+      "cancel": "取消",
+      "urlRequired": "請輸入有效的網址"
+    },
+    "tagManager": {
+      "title": "標籤管理員",
+      "addPlaceholder": "新標籤名稱...",
+      "addBtn": "建立標籤",
+      "existingTags": "現有標籤列表 ({count})",
+      "noTags": "目前尚未建立任何標籤",
+      "color": "標籤色彩",
+      "edit": "編輯",
+      "save": "儲存",
+      "cancel": "取消",
+      "delete": "刪除",
+      "tagExists": "此標籤名稱已存在",
+      "emptyName": "標籤名稱不可為空"
+    },
+    "importExport": {
+      "title": "書籤備份與還原",
+      "exportTab": "匯出備份 (JSON)",
+      "importTab": "匯入資料 (JSON)",
+      "exportDesc": "將目前所有的書籤資料與自訂標籤匯出為標準 JSON 檔案，保存至本機電腦。",
+      "exportBtn": "下載完整 JSON 備份檔",
+      "importDesc": "從本機選取先前備份的 QuickMark JSON 檔案進行還原。",
+      "dropOrClick": "點擊選擇檔案，或將 JSON 拖曳至此處",
+      "selectJson": "選擇 JSON 檔案",
+      "overwriteWarning": "⚠️ 匯入將會與現有書籤合併；若有相同網址將會自動覆寫更新。",
+      "importing": "匯入中...",
+      "importSuccess": "成功匯入 {count} 筆書籤！",
+      "invalidFile": "無效的備份檔案格式，請確認檔案內容正確。"
+    }
+  },
+  "SweetAlert": {
+    "deleteBookmarkTitle": "確定要刪除此書籤？",
+    "deleteBookmarkText": "刪除「{title}」後將無法從本機還原。",
+    "deleteTagTitle": "確定要刪除標籤？",
+    "deleteTagText": "刪除標籤「{name}」不會刪除書籤，僅會從關聯書籤中移除此標籤。",
+    "confirmDelete": "確定刪除",
+    "cancel": "取消",
+    "deleted": "已成功刪除"
+  },
+  "Privacy": {
+    "badge": "PRIVACY PROMISE",
+    "title": "隱私權承諾與數據自主",
+    "subtitle": "QuickMark 快標是一套為高效率而生的本機優先 (Local-first) 個人書籤工具。我們堅信您的網路足跡與書籤收藏屬於您的私有財產，因此從架構層面即徹底杜絕任何無謂的隱私蒐集。",
+    "backToHome": "返回書籤庫",
+    "cards": {
+      "storage": {
+        "title": "100% 本地優先儲存",
+        "badge": "IndexedDB",
+        "description": "所有新增的書籤網址、自訂標籤、網頁摘要與點擊頻率，完全存放在您瀏覽器的 IndexedDB (idb-keyval) 之中。本專案沒有後端雲端資料庫，任何資料皆不會外洩或同步至第三方伺服器。",
+        "footer": "離線可用・零延遲本機讀寫"
+      },
+      "proxy": {
+        "title": "OpenGraph 代理抓取不留痕",
+        "badge": "API Proxy",
+        "description": "當您在彈窗輸入網址時，Next.js API 伺服器端僅作為即時無狀態代理 (Stateless Proxy)，向目標網站索取公開的 OpenGraph 標題、描述與封面圖片。伺服器記憶體不留存、不持久化任何您所查詢的網址記錄。",
+        "footer": "無快取保留・即時轉發解析"
+      },
+      "cookies": {
+        "title": "零追蹤 Cookie 與完全數據自主",
+        "badge": "No Tracking Cookies",
+        "description": "本網站不寫入任何用於廣告投放或跨網站追蹤的第三方 Cookie。除記錄介面主題與語系偏好 (NEXT_LOCALE) 的必要功能性標記外，零追蹤。您隨時可以透過介面上的「備份」功能，以標準 JSON 格式將全部資料下載至您的電腦，掌控權 100% 在您手中。",
+        "footer": "支援 JSON 完整匯出・無廠商鎖定"
+      },
+      "analytics": {
+        "title": "匿名造訪人次統計",
+        "badge": "Vercel Analytics",
+        "description": "為了瞭解網站的總造訪人數與瀏覽量，我們導入了 Vercel Web Analytics。依據官方隱私與合規設計：",
+        "items": [
+          "完全無第三方 Cookie：僅依據請求特徵生成單向雜湊值 (Hash) 辨識流量。",
+          "不記錄 IP 或個人身份：所有數據點皆為聚合統計，不與任何個人或 IP 關聯。",
+          "24 小時自動捨棄：訪客工作階段最長僅暫存 24 小時即自動銷毀，不永久儲存。",
+          "遵循國際隱私標準：嚴格符合 GDPR 等全球資料保護規範。"
+        ],
+        "footerLink": "查閱 Vercel 隱私權官方政策"
+      }
+    },
+    "lastUpdated": "最後修訂日期：2026 年 9 月 • QuickMark 快標團隊"
+  },
+  "NotFound": {
+    "badge": "404 NOT FOUND",
+    "title": "找不到此頁面",
+    "desc": "抱歉，您所尋找的頁面不存在、已被移動或語系路徑有誤。",
+    "backBtn": "返回書籤首頁"
+  },
+  "Footer": {
+    "builtWith": "本機優先・純粹無廣告・極速書籤工作台",
+    "privacyLink": "隱私權承諾",
+    "github": "GitHub"
+  }
+}

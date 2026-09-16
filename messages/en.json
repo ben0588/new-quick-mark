@@ -1,0 +1,176 @@
+{
+  "Metadata": {
+    "title": "QuickMark - Modern Personal Bookmark Manager",
+    "description": "High-efficiency personal bookmark and tag manager with instant local-first IndexedDB storage, smart OpenGraph previews, and versatile view modes.",
+    "privacyTitle": "Privacy Promise - QuickMark",
+    "privacyDescription": "QuickMark's Privacy Promise: 100% local-first offline storage, no tracking cookies, stateless OpenGraph proxy, and anonymous Vercel Analytics."
+  },
+  "Common": {
+    "title": "QuickMark",
+    "badge": "Mark",
+    "tagline": "Modern Personal Bookmark Manager",
+    "searchPlaceholder": "Search by title, URL, memo, or tag...",
+    "addBookmark": "Add Bookmark",
+    "manageTags": "Tags",
+    "backupRestore": "Backup",
+    "theme": "Toggle Theme",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "language": "Switch Language",
+    "zhTw": "繁體中文",
+    "zhTwShort": "繁中",
+    "en": "English",
+    "enShort": "EN"
+  },
+  "ViewModes": {
+    "rich": "Rich Grid",
+    "compact": "Compact Grid",
+    "list": "List View"
+  },
+  "Sort": {
+    "label": "Sort By",
+    "newest": "Newest",
+    "oldest": "Oldest",
+    "mostClicked": "Most Clicked",
+    "titleAz": "Title (A-Z)"
+  },
+  "Filter": {
+    "all": "All",
+    "pinnedOnly": "Pinned Only"
+  },
+  "Card": {
+    "visit": "Open Site",
+    "copyLink": "Copy Link",
+    "copied": "Copied!",
+    "edit": "Edit Bookmark",
+    "delete": "Delete Bookmark",
+    "pin": "Pin to Top",
+    "unpin": "Unpin",
+    "noDescription": "No memo provided",
+    "noTags": "Untagged"
+  },
+  "Stats": {
+    "total": "Total {count} bookmarks",
+    "filtered": "{count} bookmarks found"
+  },
+  "Empty": {
+    "noBookmarksTitle": "No bookmarks yet",
+    "noBookmarksDesc": "Click the 'Add Bookmark' button at the top right to start building your efficient bookmark collection!",
+    "noResultsTitle": "No matching bookmarks found",
+    "noResultsDesc": "Try different search keywords or switch the tag filter above.",
+    "clearFilter": "Reset Search & Filters",
+    "createFirstBookmark": "Create First Bookmark",
+    "loadSample": "Load Sample Data"
+  },
+  "Modal": {
+    "bookmark": {
+      "addTitle": "Add Bookmark",
+      "editTitle": "Edit Bookmark",
+      "urlLabel": "URL",
+      "urlPlaceholder": "https://example.com",
+      "fetchMeta": "Auto Fetch",
+      "fetchingMeta": "Fetching...",
+      "autoFetchSuccess": "OpenGraph metadata fetched successfully!",
+      "autoFetchFail": "Unable to preview. Please fill in title and cover manually.",
+      "titleLabel": "Bookmark Title",
+      "titlePlaceholder": "Enter bookmark title",
+      "descLabel": "Memo / Notes (Optional)",
+      "descPlaceholder": "Key notes or usage scenarios for this site...",
+      "tagsLabel": "Tags",
+      "selectTagsPlaceholder": "Select or create tags...",
+      "coverLabel": "Cover Image URL (Optional)",
+      "coverPlaceholder": "https://example.com/cover.png",
+      "pinLabel": "Pin to top",
+      "save": "Save Bookmark",
+      "cancel": "Cancel",
+      "urlRequired": "Please enter a valid URL"
+    },
+    "tagManager": {
+      "title": "Tag Manager",
+      "addPlaceholder": "New tag name...",
+      "addBtn": "Create Tag",
+      "existingTags": "Existing Tags ({count})",
+      "noTags": "No tags created yet",
+      "color": "Tag Color",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "tagExists": "This tag name already exists",
+      "emptyName": "Tag name cannot be empty"
+    },
+    "importExport": {
+      "title": "Backup & Restore",
+      "exportTab": "Export Backup (JSON)",
+      "importTab": "Import Data (JSON)",
+      "exportDesc": "Export all current bookmarks and custom tags as a standard JSON file to save locally on your device.",
+      "exportBtn": "Download JSON Backup",
+      "importDesc": "Restore your bookmarks from a previously saved QuickMark JSON file.",
+      "dropOrClick": "Click to browse or drag & drop JSON file here",
+      "selectJson": "Select JSON File",
+      "overwriteWarning": "⚠️ Importing merges with existing bookmarks. Duplicate URLs will be overwritten.",
+      "importing": "Importing...",
+      "importSuccess": "Successfully imported {count} bookmarks!",
+      "invalidFile": "Invalid backup file format. Please verify file content."
+    }
+  },
+  "SweetAlert": {
+    "deleteBookmarkTitle": "Delete this bookmark?",
+    "deleteBookmarkText": "Deleting '{title}' cannot be undone from local storage.",
+    "deleteTagTitle": "Delete this tag?",
+    "deleteTagText": "Deleting '{name}' will not delete bookmarks, only remove this tag from them.",
+    "confirmDelete": "Delete",
+    "cancel": "Cancel",
+    "deleted": "Successfully deleted"
+  },
+  "Privacy": {
+    "badge": "PRIVACY PROMISE",
+    "title": "Privacy Promise & Data Ownership",
+    "subtitle": "QuickMark is a local-first personal bookmark tool engineered for peak efficiency. We believe your web footprints and saved bookmarks belong strictly to you, eliminating unnecessary privacy harvesting at the architecture level.",
+    "backToHome": "Back to Bookmarks",
+    "cards": {
+      "storage": {
+        "title": "100% Local-First Storage",
+        "badge": "IndexedDB",
+        "description": "All saved bookmark URLs, custom tags, web summaries, and click counts are stored entirely inside your browser's IndexedDB (idb-keyval). There is no remote cloud database, and zero data is leaked or synced to third-party servers.",
+        "footer": "Offline-Ready • Zero-Latency Local I/O"
+      },
+      "proxy": {
+        "title": "Stateless OpenGraph Proxy",
+        "badge": "API Proxy",
+        "description": "When you enter a URL, the Next.js API server acts purely as an on-demand stateless proxy to fetch public OpenGraph titles, descriptions, and cover previews. The server memory retains and persists zero lookup records.",
+        "footer": "No Cache Retained • Instant Forwarding"
+      },
+      "cookies": {
+        "title": "Zero Tracking Cookies & Data Sovereignty",
+        "badge": "No Tracking Cookies",
+        "description": "This site writes zero cookies for advertising or cross-site behavioral tracking. Except for essential functional tokens remembering theme and language preference (NEXT_LOCALE), tracking is non-existent. You can export your full database to standard JSON at any time.",
+        "footer": "Standard JSON Export • No Vendor Lock-in"
+      },
+      "analytics": {
+        "title": "Anonymous Traffic Analytics",
+        "badge": "Vercel Analytics",
+        "description": "To understand aggregate visitor volume and pageviews, we utilize Vercel Web Analytics. Designed with privacy compliance:",
+        "items": [
+          "Zero third-party cookies: Traffic identified via one-way request hashes.",
+          "No IP or identity logging: All metrics are strictly aggregated without individual linkage.",
+          "Auto-discarded within 24 hours: Visitor sessions expire automatically within 24 hours.",
+          "International standards compliance: Fully compliant with global regulations including GDPR."
+        ],
+        "footerLink": "View Vercel Privacy Policy"
+      }
+    },
+    "lastUpdated": "Last Updated: September 2026 • QuickMark Team"
+  },
+  "NotFound": {
+    "badge": "404 NOT FOUND",
+    "title": "Page Not Found",
+    "desc": "Sorry, the page you are looking for does not exist, has been moved, or the language path is invalid.",
+    "backBtn": "Return to Home"
+  },
+  "Footer": {
+    "builtWith": "Local-First • Ad-Free • Blazing Fast Bookmark Workspace",
+    "privacyLink": "Privacy Promise",
+    "github": "GitHub"
+  }
+}

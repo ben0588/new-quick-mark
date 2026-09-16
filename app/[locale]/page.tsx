@@ -26,6 +26,7 @@ import { BackupModal } from '@/components/BackupModal';
 import { EmptyState } from '@/components/EmptyState';
 import { Loader2 } from 'lucide-react';
 import { confirmDeleteSwal } from '@/lib/swal';
+import { useTranslations } from 'next-intl';
 
 /**
  * QuickMark 快標 - 核心主頁面 (HomePage)
@@ -33,9 +34,12 @@ import { confirmDeleteSwal } from '@/lib/swal';
  * 【職責說明】：
  * - 全端客戶端邊界核心容器，管理書籤庫、自訂標籤、三種檢視視圖與彈窗狀態。
  * - 透過 `hasMounted` 實現水合防護 (Mount Guard)，避免 SSR 與瀏覽器端 IndexedDB 讀取產生水合不一致警告。
- * - 負責即時多維篩選（模糊搜尋 + 5色標籤多選）與置頂優先排序運算。
+ * - 支援多語系 (next-intl)。
  */
 export default function HomePage() {
+  const tStats = useTranslations('Stats');
+  const tSwal = useTranslations('SweetAlert');
+
   // 水合完成標記（確保只有在客戶端掛載後才讀取 IndexedDB）
   const [hasMounted, setHasMounted] = useState(false);
 
@@ -66,11 +70,6 @@ export default function HomePage() {
   const [isTagModalOpen, setIsTagModalOpen] = useState(false);
   const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
 
-  /**
-   * 初次掛載生命週期：
-   * 從本機 IndexedDB 非同步載入書籤、標籤清單與使用者上次偏好的檢視模式。
-   * 載入完成後解除水合防護屏障。
-   */
   useEffect(() => {
     async function initData() {
       try {
@@ -91,12 +90,10 @@ export default function HomePage() {
     initData();
   }, [setViewMode]);
 
-  // 同步書籤總數至全域 Context 供 Header 呈現
   useEffect(() => {
     setTotalBookmarks(bookmarks.length);
   }, [bookmarks.length, setTotalBookmarks]);
 
-  // 註冊彈窗控制回調函式至全域 Context，使 Header 按鈕能遠端開啟首頁對應彈窗
   useEffect(() => {
     registerOpenAddModal(() => {
       setEditingBookmark(null);
@@ -110,10 +107,6 @@ export default function HomePage() {
     });
   }, [registerOpenAddModal, registerOpenTagModal, registerOpenBackupModal]);
 
-  /**
-   * 計算每個標籤在目前書籤庫中的出現次數頻率字典
-   * 例如：{ "開發": 3, "設計": 1 }
-   */
   const tagCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const b of bookmarks) {
@@ -126,71 +119,57 @@ export default function HomePage() {
     return counts;
   }, [bookmarks]);
 
-  /**
-   * 計算目前書籤庫中「尚未設定任何標籤」的書籤數量
-   */
   const untaggedCount = useMemo(() => {
     return bookmarks.filter((b) => !b.tags || b.tags.length === 0).length;
   }, [bookmarks]);
 
-  /**
-   * 書籤即時多維篩選與排序計算：
-   * 1. 搜尋過濾：同時檢查標題、描述、網域、完整網址與所屬標籤。
-   * 2. 標籤篩選：支援自訂標籤篩選或「無標籤」快速檢索模式。
-   * 3. 排序規則：置頂項目 (isPinned) 永遠優先置於首位，次層依據使用者所選規則（最新、最早、最多點擊、標題 A-Z）排列。
-   */
   const filteredBookmarks = useMemo(() => {
     let result = [...bookmarks];
 
-    // (1) 關鍵字模糊搜尋
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       result = result.filter(
         (b) =>
           b.title.toLowerCase().includes(q) ||
-          b.description.toLowerCase().includes(q) ||
-          b.domain.toLowerCase().includes(q) ||
+          (b.description && b.description.toLowerCase().includes(q)) ||
           b.url.toLowerCase().includes(q) ||
-          (b.tags && b.tags.some((t) => t.toLowerCase().includes(q)))
+          (b.domain && b.domain.toLowerCase().includes(q)) ||
+          (Array.isArray(b.tags) && b.tags.some((t) => t.toLowerCase().includes(q)))
       );
     }
 
-    // (2) 標籤過濾：若開啟「無標籤」則篩選無 tags 書籤；若選中標籤則依 OR 邏輯篩選
     if (filterUntagged) {
       result = result.filter((b) => !b.tags || b.tags.length === 0);
     } else if (selectedTags.length > 0) {
       result = result.filter((b) =>
-        b.tags && selectedTags.some((tag) => b.tags.includes(tag))
+        Array.isArray(b.tags) && selectedTags.every((st) => b.tags.includes(st))
       );
     }
 
-    // (3) 置頂優先 + 多維排序
     result.sort((a, b) => {
-      // 置頂項目擁有最高優先權
       if (a.isPinned && !b.isPinned) return -1;
       if (!a.isPinned && b.isPinned) return 1;
 
-      // 次層排序
       switch (sortOption) {
         case 'newest':
-          return b.createdAt - a.createdAt;
+          return (b.createdAt || 0) - (a.createdAt || 0);
         case 'oldest':
-          return a.createdAt - b.createdAt;
+          return (a.createdAt || 0) - (b.createdAt || 0);
         case 'most-clicked':
           return (b.clickCount || 0) - (a.clickCount || 0);
         case 'title-az':
-          return a.title.localeCompare(b.title, 'zh-Hant');
+          return a.title.localeCompare(b.title);
         default:
-          return b.createdAt - a.createdAt;
+          return (b.createdAt || 0) - (a.createdAt || 0);
       }
     });
 
     return result;
-  }, [bookmarks, searchQuery, selectedTags, filterUntagged, sortOption]);
+  }, [bookmarks, searchQuery, filterUntagged, selectedTags, sortOption]);
 
   /**
-   * 切換「無標籤」篩選狀態：
-   * 開啟時自動清除其他已選標籤，使使用者專注於未分類書籤的整理與補標。
+   * 切換「無標籤 (Untagged)」篩選狀態
+   * 開啟時自動清空已選取的特定標籤
    */
   function handleToggleUntagged() {
     setFilterUntagged((prev) => {
@@ -203,9 +182,8 @@ export default function HomePage() {
   }
 
   /**
-   * 切換選取指定篩選標籤：
-   * 自動關閉「無標籤」篩選並切換特定標籤。
-   * @param {string} tagName 標籤名稱
+   * 切換單一自訂標籤的篩選選取狀態（已選中則取消，未選中則追加）
+   * @param {string} tagName 欲切換的標籤名稱
    */
   function handleToggleTagFilter(tagName: string) {
     setFilterUntagged(false);
@@ -217,17 +195,15 @@ export default function HomePage() {
   }
 
   /**
-   * 重設並清除所有標籤篩選條件（包含自訂標籤與無標籤過濾）
+   * 清除所有目前啟用的標籤篩選條件，還原為檢視全部書籤
    */
   function handleClearTags() {
     setSelectedTags([]);
     setFilterUntagged(false);
   }
 
-
   /**
-   * 點擊開啟書籤網站：
-   * 在背景非同步累計點擊計數，並以安全方式開新分頁導向目標網址。
+   * 點擊書籤開啟連結：於新分頁開啟目標網址並在 IndexedDB 累計點擊次數
    * @param {BookmarkItem} bookmark 目標書籤物件
    */
   function handleOpenUrl(bookmark: BookmarkItem) {
@@ -236,8 +212,8 @@ export default function HomePage() {
   }
 
   /**
-   * 切換書籤置頂狀態並同步寫入 IndexedDB
-   * @param {string} id 書籤唯一 ID
+   * 切換指定書籤的置頂 (Pinned) 狀態
+   * @param {string} id 書籤唯一識別碼
    */
   async function handleTogglePin(id: string) {
     const updated = await togglePinBookmark(id);
@@ -245,8 +221,8 @@ export default function HomePage() {
   }
 
   /**
-   * 開啟編輯書籤彈窗
-   * @param {BookmarkItem} bookmark 欲編輯的書籤
+   * 開啟編輯彈窗並載入目標書籤現有資料
+   * @param {BookmarkItem} bookmark 欲編輯的書籤物件
    */
   function handleEditBookmark(bookmark: BookmarkItem) {
     setEditingBookmark(bookmark);
@@ -254,13 +230,16 @@ export default function HomePage() {
   }
 
   /**
-   * 刪除指定書籤（呼叫 SweetAlert2 進行曜石黑風格防誤刪二次確認）
-   * @param {string} id 書籤 ID
+   * 刪除指定書籤：彈出 SweetAlert2 二次確認對話框以防止誤刪
+   * @param {string} id 書籤唯一識別碼
    */
   async function handleDeleteBookmark(id: string) {
+    const target = bookmarks.find((b) => b.id === id);
     const confirmed = await confirmDeleteSwal({
-      title: '確定要刪除這筆書籤嗎？',
-      text: '刪除後該書籤將自本地資料庫移除。',
+      title: tSwal('deleteBookmarkTitle'),
+      text: tSwal('deleteBookmarkText', { title: target?.title || '' }),
+      confirmButtonText: tSwal('confirmDelete'),
+      cancelButtonText: tSwal('cancel'),
     });
     if (confirmed) {
       const updated = await deleteBookmark(id);
@@ -269,16 +248,14 @@ export default function HomePage() {
   }
 
   /**
-   * 儲存書籤（新增或更新）：
-   * 1. 寫入 IndexedDB 並更新前端狀態。
-   * 2. 檢查該書籤是否包含尚未註冊至全域標籤庫的新標籤，若有則自動註冊。
-   * @param {BookmarkItem} item 儲存的書籤物件
+   * 儲存書籤（新增或修改）：
+   * 寫入 IndexedDB 並自動檢查是否有新標籤需要建立加入系統標籤庫中。
+   * @param {BookmarkItem} item 欲儲存的書籤物件
    */
   async function handleSaveBookmark(item: BookmarkItem) {
     const updated = await saveBookmark(item);
     setBookmarks(updated);
 
-    // 自動同步未註冊的新標籤到標籤庫
     if (item.tags && item.tags.length > 0) {
       const currentTags = await getTags();
       const existingNames = new Set(currentTags.map((t) => t.name.toLowerCase()));
@@ -298,7 +275,7 @@ export default function HomePage() {
   }
 
   /**
-   * 快速建立新標籤並寫入 IndexedDB
+   * 建立並儲存單一新標籤（若標籤庫中不存在）
    * @param {string} name 標籤名稱
    */
   async function handleAddNewTag(name: string) {
@@ -317,8 +294,8 @@ export default function HomePage() {
   }
 
   /**
-   * 儲存新標籤設定
-   * @param {TagItem} tag 標籤物件
+   * 儲存標籤項目至 IndexedDB 並刷新標籤狀態清單
+   * @param {TagItem} tag 欲儲存的標籤物件
    */
   async function handleSaveTag(tag: TagItem) {
     const updated = await saveTag(tag);
@@ -326,11 +303,11 @@ export default function HomePage() {
   }
 
   /**
-   * 更新標籤名稱或顏色：
-   * 同步更新 IndexedDB 標籤庫以及所有關聯書籤的標籤陣列內容。
-   * @param {string} oldName 原有名稱
-   * @param {string} newName 新名稱
-   * @param {TagColor} newColor 新顏色
+   * 編輯修改既有標籤（名稱或顏色）：
+   * 同步更新所有已存在書籤中的該標籤關聯文字。
+   * @param {string} oldName 原標籤名稱
+   * @param {string} newName 新標籤名稱
+   * @param {TagColor} newColor 新顏色主題
    */
   async function handleUpdateTag(oldName: string, newName: string, newColor: TagColor) {
     const res = await updateTag(oldName, newName, newColor);
@@ -339,8 +316,8 @@ export default function HomePage() {
   }
 
   /**
-   * 刪除標籤：
-   * 自標籤庫刪除，並自所有書籤的 tags 陣列中剔除該名稱。
+   * 刪除指定標籤：
+   * 同時自所有書籤中移除該標籤關聯，並自當前選取過濾清單中清除。
    * @param {string} tagName 欲刪除的標籤名稱
    */
   async function handleDeleteTag(tagName: string) {
@@ -353,7 +330,7 @@ export default function HomePage() {
   }
 
   /**
-   * 重新整理並讀取 IndexedDB 最新狀態（在備份匯入完成後調用）
+   * 重新自 IndexedDB 完整讀取最新書籤與標籤資料以刷新介面
    */
   async function handleRefreshAllData() {
     const [b, t] = await Promise.all([getBookmarks(), getTags()]);
@@ -362,7 +339,7 @@ export default function HomePage() {
   }
 
   /**
-   * 一鍵載入預設 5 筆精選範例資料（GitHub、Next.js、Figma、Tailwind CSS、Vercel）
+   * 寫入精選示範資料（GitHub、Next.js、Figma 等）供初次使用體驗
    */
   async function handleSeedSampleData() {
     const seeded = await seedSampleData();
@@ -370,12 +347,11 @@ export default function HomePage() {
     setTags(seeded.tags);
   }
 
-  // 水合防護屏障：在客戶端掛載完成前呈現內容區骨架動畫
   if (!hasMounted) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-12">
         <Loader2 className="w-6 h-6 animate-spin text-muted-foreground mb-2" />
-        <span className="text-xs text-muted-foreground">正在載入 QuickMark 本地儲存庫...</span>
+        <span className="text-xs text-muted-foreground">Loading...</span>
       </div>
     );
   }
@@ -385,7 +361,6 @@ export default function HomePage() {
 
   return (
     <div className="flex-1 flex flex-col">
-      {/* 5 色標籤水平滑動篩選列 (當資料庫有書籤時展示) */}
       {!isDatabaseEmpty && (
         <TagFilterBar
           tags={tags}
@@ -400,9 +375,7 @@ export default function HomePage() {
         />
       )}
 
-      {/* 主要內容呈現區 */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* 空狀態 A：資料庫整體為空 */}
         {isDatabaseEmpty ? (
           <EmptyState
             isSearchEmpty={false}
@@ -413,7 +386,6 @@ export default function HomePage() {
             onSeedSampleData={handleSeedSampleData}
           />
         ) : isSearchEmpty ? (
-          /* 空狀態 B：搜尋查無相符結果 */
           <EmptyState
             isSearchEmpty={true}
             searchQuery={searchQuery}
@@ -430,26 +402,24 @@ export default function HomePage() {
           />
         ) : (
           <>
-            {/* 篩選與筆數統計列 */}
             <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
               <div className="flex items-center gap-2">
                 <span>
-                  共顯示 <strong className="text-foreground">{filteredBookmarks.length}</strong> 個書籤
+                  {tStats('filtered', { count: filteredBookmarks.length })}
                 </span>
                 {filterUntagged && (
                   <span className="text-[11px] bg-muted px-2 py-0.5 rounded-sm border border-border">
-                    已套用：無標籤篩選
+                    Untagged
                   </span>
                 )}
                 {selectedTags.length > 0 && (
                   <span className="text-[11px] bg-muted px-2 py-0.5 rounded-sm border border-border">
-                    已套用 {selectedTags.length} 個標籤篩選
+                    {selectedTags.length} tags selected
                   </span>
                 )}
               </div>
             </div>
 
-            {/* 檢視模式 1：大卡網格 (Rich Grid) */}
             {viewMode === 'rich-grid' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {filteredBookmarks.map((bookmark) => (
@@ -466,7 +436,6 @@ export default function HomePage() {
               </div>
             )}
 
-            {/* 檢視模式 2：緊湊小卡 (Compact Grid) */}
             {viewMode === 'compact-grid' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                 {filteredBookmarks.map((bookmark) => (
@@ -483,7 +452,6 @@ export default function HomePage() {
               </div>
             )}
 
-            {/* 檢視模式 3：條列清單 (List View) */}
             {viewMode === 'list' && (
               <div className="bg-card border border-border rounded-md overflow-hidden divide-y divide-border/60 shadow-xs">
                 {filteredBookmarks.map((bookmark) => (
@@ -503,7 +471,6 @@ export default function HomePage() {
         )}
       </main>
 
-      {/* 新增 / 編輯書籤預覽彈窗 */}
       <BookmarkModal
         isOpen={isBookmarkModalOpen}
         onClose={function () {
@@ -516,7 +483,6 @@ export default function HomePage() {
         onAddNewTag={handleAddNewTag}
       />
 
-      {/* 標籤管理抽屜/彈窗 */}
       <TagManagerModal
         isOpen={isTagModalOpen}
         onClose={function () {
@@ -529,7 +495,6 @@ export default function HomePage() {
         onDeleteTag={handleDeleteTag}
       />
 
-      {/* JSON 備份與還原彈窗 */}
       <BackupModal
         isOpen={isBackupModalOpen}
         onClose={function () {

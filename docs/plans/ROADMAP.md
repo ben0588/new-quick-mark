@@ -37,12 +37,12 @@ QuickMark 快標的核心精神是**「極致純粹、高美感、零層級的�
 ## 📌 進行中與近期計畫 (Active & Near-term)
 
 ### 🥇 P1：多語系國際化系統 (i18n - Traditional Chinese & English)
-* **狀態**：規劃中 (Feature Spec Ready)
-* **對應企劃**：[docs/plans/future/2026-09-16-i18n-multilingual-support.md](./future/2026-09-16-i18n-multilingual-support.md)
+* **狀態**：已完成 (Completed & Production Ready - 2026-09-16)
+* **對應企劃**：[docs/plans/completed/2026-09-16-i18n-multilingual-support.md](./completed/2026-09-16-i18n-multilingual-support.md)
 * **核心價值**：
   * QuickMark 本地優先與高顏值特性具備全球傳播潛力。
   * 導入繁體中文與英文（English）一鍵無縫切換，擴大海外開發者與設計師使用受眾。
-  * 配合英文動態 OpenGraph 與多語系 SEO Meta，建立國際化流量入口。
+  * 支援 Next.js 16 `proxy.ts` 攔截轉發、標準雙向 `hreflang` / `alternates` 與多語系 `sitemap.xml`，建立國際化流量入口。
 
 ### 🥈 P2：標籤自訂調色盤系統 (Custom Tag Palette)
 * **狀態**：規劃中 (Feature Spec Ready)

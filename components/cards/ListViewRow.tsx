@@ -1,7 +1,7 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element */
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Pin,
   Pencil,
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { BookmarkItem, TagItem } from '@/types/bookmark';
 import { TAG_COLORS } from '@/lib/metadata';
+import { useTranslations } from 'next-intl';
 
 interface ListViewRowProps {
   /** 書籤本體資料（包含標題、網址、描述、標籤、點擊次數等） */
@@ -46,11 +47,13 @@ export function ListViewRow({
 }: ListViewRowProps) {
   // 當 Favicon 載入失敗時的降級保護狀態
   const [faviconError, setFaviconError] = useState(false);
-
-  // 當傳入的 Favicon 網址或更新時間變更時，立即重置錯誤狀態，確保即時刷新
-  useEffect(() => {
+  const [prevFaviconKey, setPrevFaviconKey] = useState(
+    `${bookmark.favicon}_${bookmark.updatedAt}`
+  );
+  if (prevFaviconKey !== `${bookmark.favicon}_${bookmark.updatedAt}`) {
+    setPrevFaviconKey(`${bookmark.favicon}_${bookmark.updatedAt}`);
     setFaviconError(false);
-  }, [bookmark.favicon, bookmark.updatedAt]);
+  }
 
   /**
    * 處理置頂/取消置頂點擊：
@@ -79,6 +82,7 @@ export function ListViewRow({
     onDelete(bookmark.id);
   }
 
+  const t = useTranslations('Card');
   // 建立標籤名稱 -> 色彩屬性的對照 Map，以利快速查詢渲染對應色票
   const tagColorMap = new Map(allTags.map((t) => [t.name, t.color]));
 
@@ -94,7 +98,7 @@ export function ListViewRow({
         <button
           type="button"
           onClick={handlePinClick}
-          title={bookmark.isPinned ? '取消置頂' : '置頂書籤'}
+          title={bookmark.isPinned ? t('unpin') : t('pin')}
           className={`p-1 rounded-xs transition-colors shrink-0 ${
             bookmark.isPinned
               ? 'text-primary opacity-100'
@@ -129,7 +133,7 @@ export function ListViewRow({
         <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:gap-3">
           <span
             onClick={() => onOpenUrl(bookmark)}
-            title="新分頁開啟網站"
+            title={t('visit')}
             className="font-medium text-sm text-foreground hover:text-primary hover:underline cursor-pointer truncate transition-colors"
           >
             {bookmark.title}
@@ -176,7 +180,7 @@ export function ListViewRow({
           <button
             type="button"
             onClick={handleEditClick}
-            title="編輯書籤"
+            title={t('edit')}
             className="p-1.5 rounded-xs text-muted-foreground hover:text-foreground active:scale-90 transition-all opacity-70 group-hover:opacity-100"
           >
             <Pencil className="w-3.5 h-3.5 stroke-[2]" />
@@ -184,7 +188,7 @@ export function ListViewRow({
           <button
             type="button"
             onClick={handleDeleteClick}
-            title="刪除書籤"
+            title={t('delete')}
             className="p-1.5 rounded-xs text-danger hover:text-danger/80 active:scale-90 transition-all opacity-70 group-hover:opacity-100"
           >
             <Trash2 className="w-3.5 h-3.5 stroke-[2]" />
@@ -197,7 +201,7 @@ export function ListViewRow({
               e.stopPropagation();
               onOpenUrl(bookmark);
             }}
-            title="新分頁開啟"
+            title={t('visit')}
             className="p-1.5 rounded-xs text-muted-foreground hover:text-foreground active:scale-90 transition-all"
           >
             <ExternalLink className="w-3.5 h-3.5 stroke-[2]" />

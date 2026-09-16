@@ -8,12 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`next-intl` 多語系國際化系統 (Traditional Chinese `zh-tw` & English `en`)**：
+  - **App Router 架構遷移與原生配置**：引入 `next-intl` (v4/v3 App Router Native)，採用對稱式路由 `localePrefix: 'always'`（`/zh-tw/`、`/en/`），完美適應 Next.js `trailingSlash: true`，杜絕 Googlebot 307 重導向陷阱。
+  - **Next.js 16 `proxy.ts` 整合**：於 Next.js 16 全新中繼代理機制 `proxy.ts` 內嵌 `createMiddleware(routing)`，保留全站靜態資源與 `/api/metadata` 最佳效能轉發，並對多語系頁面自動分流。
+  - **全域型別安全字典與元件全繁/全英切換**：新增 `messages/zh-tw.json` 與 `messages/en.json`，透過 `types/global.d.ts` 註冊 `IntlMessages`，全站頂部導覽列（Header）、頁尾（Footer）、搜尋列、三重視圖、排序、書籤/標籤/備份管理彈窗、SweetAlert2 對話框及首頁空狀態皆支援無縫語系切換。
+  - **跨國 SEO 與多語系 Sitemap**：升級 `lib/alternatesMetadata.ts` 與 `app/sitemap.ts`，自動生成標準雙向交錯標籤（`zh-TW`、`en`、`x-default`），符合 Google 搜尋中心國際化規範。
+  - **無 Cookie 隱私權條款多語系適配 (`/privacy`)**：隱私權頁面支援完整的繁中與英文雙語切換，嚴格聲明本地 IndexedDB 儲存特性、無 Cookie 追蹤及 Vercel Analytics 匿名統計。
 - **品牌識別圖示補齊與全站整合 (`public/`, `app/`, `components/layout/Header.tsx`, `app/layout.tsx`)**：
   - **全套品牌與 PWA 圖標上線**：補齊並啟用正式品牌圖標，包含 `public/logo.svg`（現代向量圖標）、`app/favicon.ico`（多尺寸瀏覽器分頁圖標）、`public/apple-touch-icon.png`（iOS 180x180 主畫面圖示）、`public/icon-192.png` / `public/icon-512.png`（PWA 應用標準與啟動畫面圖標），以及 `public/og-image.png`（1200x630 OpenGraph 社群分享封面大卡）。
   - **Header 品牌標誌連動**：將頂部導覽列原先的 Lucide 預設圖標升級為原生 `next/image` 載入 `/logo.svg`，保持分頁圖標與前台品牌視覺完全統一。
   - **Metadata 與 Manifest 配置強化**：於 `app/layout.tsx` 明確配置包含 `.ico` 與 `.svg` 的陣列式 `icons` 宣告，並連結 `manifest.webmanifest`，提升各平台相容性。
 
 ### Changed
+- **多語系介面穩定性與 i18n-ally 解析優化 (`components/layout/Header.tsx`, `app/globals.css`, `.vscode/settings.json`)**：
+  - **i18n-ally Scope 污染修復**：遷移至單一根層級 `useTranslations()` 與點號命名法（Dot-notation），解決多個 namespace 宣告導致的 `Sort.zhTw` 誤判與預設語系無法回顯問題。
+  - **切換按鈕文字垂直折行修復**：為語系切換鈕設定 `w-16`、`whitespace-nowrap` 與 `shrink-0`，徹底解決英文語系下「繁中」垂直堆疊折行的排版瑕疵。
+  - **頂部 Header 零跳動 (Zero Layout Shift) 鏡像等寬設計**：為排序選單（`w-[132px]`）、標籤管理鈕（`w-[94px]`）、備份還原鈕（`w-[94px]`）、主題切換鈕（`w-[68px]`）及 Logo 徽章（`w-10`）施加像素級固定約束，消除切換語系時右側工具列高達 60~70px 的水平推擠與搜尋框縮放。
+  - **Windows 客戶端路由切換滾動條閃爍防護**：全域導入 `html { scrollbar-gutter: stable; }` 恆定保留滾動條軌道，並於語系切換時以 React `startTransition` 包裹 `router.replace`，徹底根除 Windows 系統在 CSR 切換瞬間 Header 向右平移 8.5px 的版面抖動。詳見技術文件 [docs/plans/completed/2026-09-16-i18n-layout-stability-and-ally-optimization.md](./plans/completed/2026-09-16-i18n-layout-stability-and-ally-optimization.md)。
 - **卡片圖片即時刷新與防盜鏈 (Hotlink) 防護優化 (`components/cards/`, `components/BookmarkModal.tsx`, `app/page.tsx`)**：
   - **錯誤狀態自動重置 (Error State Reset)**：在 `RichGridCard`、`CompactGridCard` 與 `ListViewRow` 增加 `useEffect` 監聽 `bookmark.image`、`bookmark.favicon` 與 `bookmark.updatedAt`，當書籤資料更新時立即重置 `imgError` 與 `faviconError`，徹底解決編輯更換圖片後卡片未立即刷新、停留在 Globe 保底圖標的延後更新問題。
   - **防盜鏈標頭加入 (`referrerPolicy="no-referrer"`)**：為所有卡片封面圖、Favicon 及彈窗預覽圖加上 `referrerPolicy="no-referrer"` 與 `loading="lazy"`，防止外部網站因 Referer 阻擋而回傳 403 Forbidden 導致破圖。

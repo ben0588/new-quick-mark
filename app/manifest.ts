@@ -1,5 +1,10 @@
 import type { MetadataRoute } from "next";
 
+/**
+ * Next.js 16 Web App Manifest (PWA 規範清單) 動態路由生成器
+ * 存取路徑：/manifest.webmanifest
+ * @returns {MetadataRoute.Manifest} PWA 應用程式設定物件
+ */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "QuickMark 快標 - 現代化個人書籤管理工具",

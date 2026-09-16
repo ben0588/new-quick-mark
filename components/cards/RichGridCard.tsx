@@ -1,7 +1,7 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element */
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Pin,
   PinOff,
@@ -11,6 +11,7 @@ import {
   Globe,
   MousePointerClick,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { BookmarkItem, TagItem } from '@/types/bookmark';
 import { TAG_COLORS } from '@/lib/metadata';
 
@@ -48,17 +49,19 @@ export function RichGridCard({
 }: RichGridCardProps) {
   // 封面圖片載入失敗標記
   const [imgError, setImgError] = useState(false);
+  const [prevImage, setPrevImage] = useState(bookmark.image);
+  if (prevImage !== bookmark.image) {
+    setPrevImage(bookmark.image);
+    setImgError(false);
+  }
+
   // Favicon 圖示載入失敗標記
   const [faviconError, setFaviconError] = useState(false);
-
-  // 當傳入的圖片網址或更新時間變更時，立即重置錯誤狀態，確保即時刷新
-  useEffect(() => {
-    setImgError(false);
-  }, [bookmark.image, bookmark.updatedAt]);
-
-  useEffect(() => {
+  const [prevFavicon, setPrevFavicon] = useState(bookmark.favicon);
+  if (prevFavicon !== bookmark.favicon) {
+    setPrevFavicon(bookmark.favicon);
     setFaviconError(false);
-  }, [bookmark.favicon, bookmark.updatedAt]);
+  }
 
 
   /**
@@ -85,6 +88,7 @@ export function RichGridCard({
     onDelete(bookmark.id);
   }
 
+  const t = useTranslations('Card');
   const tagColorMap = new Map(allTags.map((t) => [t.name, t.color]));
 
   return (
@@ -119,7 +123,7 @@ export function RichGridCard({
         {bookmark.isPinned && (
           <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-sm bg-primary text-primary-foreground text-[11px] font-medium flex items-center gap-1 shadow-xs">
             <Pin className="w-3 h-3 stroke-[2] fill-current" />
-            <span>已置頂</span>
+            <span>{t('pin')}</span>
           </div>
         )}
 
@@ -128,7 +132,7 @@ export function RichGridCard({
           <button
             type="button"
             onClick={handlePinClick}
-            title={bookmark.isPinned ? '取消置頂' : '置頂書籤'}
+            title={bookmark.isPinned ? t('unpin') : t('pin')}
             className="p-1 rounded-xs text-muted-foreground hover:text-foreground active:scale-90 transition-all"
           >
             {bookmark.isPinned ? (
@@ -140,7 +144,7 @@ export function RichGridCard({
           <button
             type="button"
             onClick={handleEditClick}
-            title="編輯書籤"
+            title={t('edit')}
             className="p-1 rounded-xs text-muted-foreground hover:text-foreground active:scale-90 transition-all"
           >
             <Pencil className="w-3.5 h-3.5 stroke-[2]" />
@@ -148,7 +152,7 @@ export function RichGridCard({
           <button
             type="button"
             onClick={handleDeleteClick}
-            title="刪除書籤"
+            title={t('delete')}
             className="p-1 rounded-xs text-danger hover:text-danger/80 active:scale-90 transition-all"
           >
             <Trash2 className="w-3.5 h-3.5 stroke-[2]" />
@@ -182,7 +186,7 @@ export function RichGridCard({
           {/* 網站標題（點選直接另開分頁開啟該網站） */}
           <h3
             onClick={() => onOpenUrl(bookmark)}
-            title="新分頁開啟網站"
+            title={t('visit')}
             className="font-semibold text-sm leading-snug line-clamp-2 text-foreground hover:text-primary hover:underline cursor-pointer mb-1.5 transition-colors"
           >
             {bookmark.title}
@@ -218,7 +222,7 @@ export function RichGridCard({
                 );
               })
             ) : (
-              <span className="text-[11px] text-muted-foreground/60">無標籤</span>
+              <span className="text-[11px] text-muted-foreground/60">{t('noTags')}</span>
             )}
             {bookmark.tags && bookmark.tags.length > 3 && (
               <span className="text-[10px] text-muted-foreground font-mono">
@@ -238,7 +242,7 @@ export function RichGridCard({
             <button
               type="button"
               onClick={() => onOpenUrl(bookmark)}
-              title="新分頁開啟網站"
+              title={t('visit')}
               className="p-1 rounded-xs hover:text-foreground hover:bg-muted active:scale-90 transition-all"
             >
               <ExternalLink className="w-3.5 h-3.5 stroke-[1.8]" />

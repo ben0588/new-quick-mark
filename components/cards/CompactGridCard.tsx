@@ -1,7 +1,7 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element */
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Pin,
   PinOff,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { BookmarkItem, TagItem } from '@/types/bookmark';
 import { TAG_COLORS } from '@/lib/metadata';
+import { useTranslations } from 'next-intl';
 
 interface CompactGridCardProps {
   /** 書籤本體資料（包含標題、網址、描述、標籤、點擊次數等） */
@@ -47,11 +48,11 @@ export function CompactGridCard({
 }: CompactGridCardProps) {
   // Favicon 載入失敗標記
   const [faviconError, setFaviconError] = useState(false);
-
-  // 當傳入的 Favicon 網址或更新時間變更時，立即重置錯誤狀態，確保即時刷新
-  useEffect(() => {
+  const [prevFavicon, setPrevFavicon] = useState(bookmark.favicon);
+  if (prevFavicon !== bookmark.favicon) {
+    setPrevFavicon(bookmark.favicon);
     setFaviconError(false);
-  }, [bookmark.favicon, bookmark.updatedAt]);
+  }
 
   /**
    * 處理釘選/取消釘選
@@ -77,6 +78,7 @@ export function CompactGridCard({
     onDelete(bookmark.id);
   }
 
+  const t = useTranslations('Card');
   const tagColorMap = new Map(allTags.map((t) => [t.name, t.color]));
 
   return (
@@ -111,7 +113,7 @@ export function CompactGridCard({
               {bookmark.isPinned && (
                 <span className="inline-flex items-center gap-0.5 text-[10px] text-primary font-medium">
                   <Pin className="w-2.5 h-2.5 stroke-[2] fill-current" />
-                  已置頂
+                  {t('pin')}
                 </span>
               )}
             </div>
@@ -122,7 +124,7 @@ export function CompactGridCard({
             <button
               type="button"
               onClick={handlePinClick}
-              title={bookmark.isPinned ? '取消置頂' : '置頂書籤'}
+              title={bookmark.isPinned ? t('unpin') : t('pin')}
               className="p-1 rounded-xs text-muted-foreground hover:text-foreground active:scale-90 transition-all"
             >
               {bookmark.isPinned ? (
@@ -134,7 +136,7 @@ export function CompactGridCard({
             <button
               type="button"
               onClick={handleEditClick}
-              title="編輯書籤"
+              title={t('edit')}
               className="p-1 rounded-xs text-muted-foreground hover:text-foreground active:scale-90 transition-all"
             >
               <Pencil className="w-3.5 h-3.5 stroke-[2]" />
@@ -142,7 +144,7 @@ export function CompactGridCard({
             <button
               type="button"
               onClick={handleDeleteClick}
-              title="刪除書籤"
+              title={t('delete')}
               className="p-1 rounded-xs text-danger hover:text-danger/80 active:scale-90 transition-all"
             >
               <Trash2 className="w-3.5 h-3.5 stroke-[2]" />
@@ -153,7 +155,7 @@ export function CompactGridCard({
         {/* 網站標題（點擊另開新分頁開啟該網站） */}
         <h4
           onClick={() => onOpenUrl(bookmark)}
-          title="新分頁開啟網站"
+          title={t('visit')}
           className="font-semibold text-sm leading-snug line-clamp-2 text-foreground hover:text-primary hover:underline cursor-pointer mb-2 transition-colors"
         >
           {bookmark.title}
@@ -181,7 +183,7 @@ export function CompactGridCard({
               );
             })
           ) : (
-            <span className="text-[10px] text-muted-foreground/50">無標籤</span>
+            <span className="text-[10px] text-muted-foreground/50">{t('noTags')}</span>
           )}
           {bookmark.tags && bookmark.tags.length > 2 && (
             <span className="text-[10px] text-muted-foreground font-mono">
@@ -200,7 +202,7 @@ export function CompactGridCard({
           <button
             type="button"
             onClick={() => onOpenUrl(bookmark)}
-            title="新分頁開啟網站"
+            title={t('visit')}
             className="p-0.5 rounded-xs hover:text-foreground hover:bg-muted active:scale-90 transition-all"
           >
             <ExternalLink className="w-3 h-3 stroke-[1.8]" />

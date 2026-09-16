@@ -4,6 +4,7 @@ import React from 'react';
 import { TagX } from 'lucide-react';
 import { TagItem } from '@/types/bookmark';
 import { TAG_COLORS } from '@/lib/metadata';
+import { useTranslations } from 'next-intl';
 
 interface TagFilterBarProps {
   /** 系統中已建立的所有標籤清單 */
@@ -46,6 +47,9 @@ export function TagFilterBar({
   untaggedCount,
   totalCount,
 }: TagFilterBarProps) {
+  const tFilter = useTranslations('Filter');
+  const tCard = useTranslations('Card');
+
   /**
    * 點選「全部」按鈕：清除所有目前選取的篩選標籤與無標籤過濾
    */
@@ -69,7 +73,7 @@ export function TagFilterBar({
                 : 'bg-muted/60 text-card-foreground border-border hover:bg-muted'
             }`}
           >
-            <span>全部</span>
+            <span>{tFilter('all')}</span>
             <span
               className={`text-[10px] px-1 py-0.2 rounded-full font-mono ${
                 isAllSelected
@@ -92,7 +96,7 @@ export function TagFilterBar({
             }`}
           >
             <TagX className="w-3 h-3 stroke-[2] shrink-0" />
-            <span>無標籤</span>
+            <span>{tCard('noTags')}</span>
             <span
               className={`text-[10px] px-1 py-0.2 rounded-full font-mono ${
                 filterUntagged

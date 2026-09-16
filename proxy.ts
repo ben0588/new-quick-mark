@@ -1,4 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import createMiddleware from "next-intl/middleware";
+import { routing } from "@/i18n/routing";
+
+const intlMiddleware = createMiddleware(routing);
 
 /**
  * 判斷路徑中是否有任一段以 `.` 開頭（例如 /.well-known/...、/.env）。
@@ -38,9 +42,8 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 3. 交給 next-intl 處理語系路由（例如 / → /zh/ 的重導向）
-  // return intlMiddleware(request);
-  
+  // 3. 交給 next-intl 處理語系路由（例如 / → /zh-tw/ 的重導向與語系 Cookie 設定）
+  return intlMiddleware(request);
 }
 
 export const config = {
@@ -57,6 +60,6 @@ export const config = {
     "/((?!api|_next|_vercel|\\..*|.*\\..*).*)",
 
     "/", // 確保根路徑能觸發 next-intl 的語系偵測與重導向
-    "/(zh|cn|en)/:path*", // 確保所有語系路徑都能走 middleware
+    "/(zh-tw|en)/:path*", // 確保所有語系路徑都能走 proxy middleware
   ],
 };

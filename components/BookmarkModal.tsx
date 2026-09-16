@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { BookmarkItem, TagItem } from '@/types/bookmark';
 import { normalizeUrl, extractDomain, TAG_COLORS } from '@/lib/metadata';
+import { useTranslations } from 'next-intl';
 
 interface BookmarkModalProps {
   /** 彈窗是否開啟 */
@@ -30,10 +31,15 @@ interface BookmarkModalProps {
 }
 
 interface FormContentProps {
+  /** 若為編輯模式傳入目標書籤物件；新增模式則為 null 或 undefined */
   initialData?: BookmarkItem | null;
+  /** 全站已存在的標籤清單，供表單快速勾選或指派 */
   existingTags: TagItem[];
+  /** 建立新標籤的回調函式 */
   onAddNewTag: (name: string) => Promise<void>;
+  /** 儲存書籤（新增或更新）的回調函式 */
   onSave: (item: BookmarkItem) => void;
+  /** 關閉彈窗的回調函式 */
   onClose: () => void;
 }
 
@@ -178,6 +184,8 @@ function BookmarkFormContent({
     onClose();
   }
 
+  const t = useTranslations('Modal.bookmark');
+
   return (
     <div className="relative w-full max-w-xl bg-card text-card-foreground rounded-md border border-border shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
       {/* 彈窗頂部標題與關閉按鈕 */}
@@ -187,7 +195,7 @@ function BookmarkFormContent({
             <Sparkles className="w-4 h-4 stroke-[2]" />
           </div>
           <h2 className="font-semibold text-base text-foreground">
-            {isEditMode ? '編輯書籤' : '新增書籤'}
+            {isEditMode ? t('editTitle') : t('addTitle')}
           </h2>
         </div>
         <button
@@ -204,7 +212,7 @@ function BookmarkFormContent({
         {/* 網址輸入區塊與自動解析按鈕 */}
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
-            網站網址 (URL) *
+            {t('urlLabel')} *
           </label>
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
@@ -217,7 +225,7 @@ function BookmarkFormContent({
                   setUrl(e.target.value);
                 }}
                 onBlur={handleUrlBlur}
-                placeholder="https://example.com"
+                placeholder={t('urlPlaceholder')}
                 className="w-full h-9 pl-9 pr-3 bg-muted text-foreground placeholder:text-muted-foreground rounded-sm border border-border text-sm focus:outline-hidden focus:border-foreground transition-all"
               />
             </div>
@@ -232,12 +240,12 @@ function BookmarkFormContent({
               {isFetching ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>解析中...</span>
+                  <span>{t('fetchingMeta')}</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-3.5 h-3.5 stroke-[1.8]" />
-                  <span>自動解析</span>
+                  <span>{t('fetchMeta')}</span>
                 </>
               )}
             </button>
@@ -268,10 +276,10 @@ function BookmarkFormContent({
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <span className="text-[10px] text-muted-foreground font-mono block">預覽預設呈現</span>
-              <p className="font-semibold text-xs text-foreground truncate">{title || '（無標題）'}</p>
+              <span className="text-[10px] text-muted-foreground font-mono block">Preview</span>
+              <p className="font-semibold text-xs text-foreground truncate">{title || '...'}</p>
               <p className="text-[11px] text-muted-foreground line-clamp-1">
-                {description || '無描述內容'}
+                {description || ''}
               </p>
             </div>
           </div>
@@ -280,7 +288,7 @@ function BookmarkFormContent({
         {/* 網站標題輸入 */}
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
-            網站標題 *
+            {t('titleLabel')} *
           </label>
           <input
             type="text"
@@ -289,7 +297,7 @@ function BookmarkFormContent({
             onChange={function (e) {
               setTitle(e.target.value);
             }}
-            placeholder="例如：GitHub"
+            placeholder={t('titlePlaceholder')}
             className="w-full h-9 px-3 bg-muted text-foreground placeholder:text-muted-foreground rounded-sm border border-border text-sm focus:outline-hidden focus:border-foreground transition-all"
           />
         </div>
@@ -297,7 +305,7 @@ function BookmarkFormContent({
         {/* 網站描述輸入 */}
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
-            描述 / 備註
+            {t('descLabel')}
           </label>
           <textarea
             rows={2}
@@ -305,7 +313,7 @@ function BookmarkFormContent({
             onChange={function (e) {
               setDescription(e.target.value);
             }}
-            placeholder="簡單描述此網站功用..."
+            placeholder={t('descPlaceholder')}
             className="w-full p-2.5 bg-muted text-foreground placeholder:text-muted-foreground rounded-sm border border-border text-sm focus:outline-hidden focus:border-foreground transition-all resize-none"
           />
         </div>
@@ -315,7 +323,7 @@ function BookmarkFormContent({
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5 flex items-center gap-1">
               <ImageIcon className="w-3 h-3 stroke-[1.8]" />
-              封面圖網址 (選填)
+              {t('coverLabel')}
             </label>
             <input
               type="text"
@@ -323,14 +331,14 @@ function BookmarkFormContent({
               onChange={function (e) {
                 setImage(e.target.value);
               }}
-              placeholder="https://.../og.png"
+              placeholder={t('coverPlaceholder')}
               className="w-full h-8 px-2.5 bg-muted text-foreground text-xs rounded-sm border border-border focus:outline-hidden focus:border-foreground"
             />
           </div>
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5 flex items-center gap-1">
               <Globe className="w-3 h-3 stroke-[1.8]" />
-              Favicon 網址 (選填)
+              Favicon URL
             </label>
             <input
               type="text"
@@ -347,18 +355,18 @@ function BookmarkFormContent({
         {/* 標籤指派與快速新增 */}
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
-            標籤分類
+            {t('tagsLabel')}
           </label>
           <div className="flex flex-wrap gap-1.5 mb-2 max-h-24 overflow-y-auto">
-            {existingTags.map((t) => {
-              const isSelected = tags.includes(t.name);
-              const colorMeta = TAG_COLORS[t.color] || TAG_COLORS.default;
+            {existingTags.map((tItem) => {
+              const isSelected = tags.includes(tItem.name);
+              const colorMeta = TAG_COLORS[tItem.color] || TAG_COLORS.default;
               return (
                 <button
-                  key={t.name}
+                  key={tItem.name}
                   type="button"
                   onClick={function () {
-                    handleToggleTag(t.name);
+                    handleToggleTag(tItem.name);
                   }}
                   className={`h-6 px-2 rounded-sm text-xs font-medium border flex items-center gap-1 transition-all active:scale-95 ${
                     isSelected
@@ -370,7 +378,7 @@ function BookmarkFormContent({
                     className="w-1.5 h-1.5 rounded-full"
                     style={{ backgroundColor: colorMeta.hex }}
                   />
-                  <span>{t.name}</span>
+                  <span>{tItem.name}</span>
                 </button>
               );
             })}
@@ -389,7 +397,7 @@ function BookmarkFormContent({
                   handleCreateNewTag();
                 }
               }}
-              placeholder="輸入新標籤按 Enter 新增..."
+              placeholder={t('selectTagsPlaceholder')}
               className="h-8 px-2.5 bg-muted text-foreground placeholder:text-muted-foreground rounded-sm border border-border text-xs flex-1 focus:outline-hidden focus:border-foreground"
             />
             <button
@@ -401,7 +409,7 @@ function BookmarkFormContent({
               className="h-8 px-2.5 bg-muted hover:bg-card border border-border text-card-foreground text-xs rounded-sm flex items-center gap-1 active:scale-95 transition-all disabled:opacity-40"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2]" />
-              <span>新增標籤</span>
+              <span>+</span>
             </button>
           </div>
         </div>
@@ -419,7 +427,7 @@ function BookmarkFormContent({
             />
             <span className="text-xs font-medium text-foreground flex items-center gap-1">
               <Pin className="w-3.5 h-3.5 stroke-[2]" />
-              釘選至清單最頂部
+              {t('pinLabel')}
             </span>
           </label>
         </div>
@@ -431,13 +439,13 @@ function BookmarkFormContent({
             onClick={onClose}
             className="h-9 px-4 rounded-sm border border-border bg-card hover:bg-muted text-card-foreground text-sm font-medium active:scale-95 transition-all"
           >
-            取消
+            {t('cancel')}
           </button>
           <button
             type="submit"
             className="h-9 px-5 rounded-sm bg-primary text-primary-foreground text-sm font-medium shadow-xs hover:opacity-90 active:scale-95 transition-all"
           >
-            {isEditMode ? '儲存變更' : '確定加入'}
+            {t('save')}
           </button>
         </div>
       </form>

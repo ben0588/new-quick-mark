@@ -13,6 +13,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { exportBackupJson, importBackupJson } from '@/lib/storage';
+import { useTranslations } from 'next-intl';
 
 interface BackupModalProps {
   /** 彈窗是否開啟 */
@@ -47,6 +48,8 @@ export function BackupModal({
   // 狀態通知訊息
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const t = useTranslations('Modal.importExport');
 
   if (!isOpen) return null;
 
@@ -142,8 +145,8 @@ export function BackupModal({
               <Database className="w-4 h-4 stroke-[2]" />
             </div>
             <div>
-              <h2 className="font-semibold text-base text-foreground">備份與還原</h2>
-              <p className="text-xs text-muted-foreground">IndexedDB 本地資料 JSON 匯出與匯入</p>
+              <h2 className="font-semibold text-base text-foreground">{t('title')}</h2>
+              <p className="text-xs text-muted-foreground">{t('exportDesc')}</p>
             </div>
           </div>
           <button
@@ -181,10 +184,10 @@ export function BackupModal({
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground flex items-center gap-1.5">
                   <Download className="w-3.5 h-3.5 stroke-[2]" />
-                  匯出書籤備份 (JSON)
+                  {t('exportTab')}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  目前已儲存 <span className="font-mono font-medium text-foreground">{totalBookmarks}</span> 筆書籤，可一鍵導出完整設定。
+                  {totalBookmarks} bookmarks
                 </p>
               </div>
             </div>
@@ -194,7 +197,7 @@ export function BackupModal({
               className="h-8 px-3.5 bg-primary text-primary-foreground text-xs font-medium rounded-sm flex items-center gap-1.5 shadow-xs hover:opacity-90 active:scale-95 transition-all"
             >
               <Download className="w-3.5 h-3.5 stroke-[2]" />
-              <span>下載 JSON 備份檔</span>
+              <span>{t('exportBtn')}</span>
             </button>
           </div>
 
@@ -203,10 +206,10 @@ export function BackupModal({
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground flex items-center gap-1.5">
                 <Upload className="w-3.5 h-3.5 stroke-[2]" />
-                匯入還原 (JSON)
+                {t('importTab')}
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                選取先前匯出的 QuickMark JSON 備份檔進行還原。
+                {t('importDesc')}
               </p>
             </div>
 
@@ -224,7 +227,7 @@ export function BackupModal({
               <div className="p-3 bg-muted/60 rounded-sm border border-foreground/20 space-y-3 animate-in fade-in duration-100">
                 <div className="flex items-center gap-2 text-xs font-medium text-foreground">
                   <FileJson className="w-4 h-4 text-primary" />
-                  <span>已讀取備份：{previewInfo.bookmarkCount} 筆書籤、{previewInfo.tagCount} 個標籤</span>
+                  <span>{previewInfo.bookmarkCount} bookmarks, {previewInfo.tagCount} tags</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
@@ -236,7 +239,7 @@ export function BackupModal({
                     className="h-8 px-3 bg-card hover:bg-muted border border-border text-card-foreground text-xs font-medium rounded-sm flex items-center justify-center gap-1.5 active:scale-95 transition-all"
                   >
                     <Layers className="w-3.5 h-3.5 stroke-[1.8]" />
-                    <span>增量合併匯入</span>
+                    <span>Merge</span>
                   </button>
                   <button
                     type="button"
@@ -246,7 +249,7 @@ export function BackupModal({
                     className="h-8 px-3 bg-danger text-white text-xs font-medium rounded-sm flex items-center justify-center gap-1.5 active:scale-95 transition-all hover:bg-danger/90"
                   >
                     <RefreshCw className="w-3.5 h-3.5 stroke-[1.8]" />
-                    <span>清空覆蓋匯入</span>
+                    <span>Overwrite</span>
                   </button>
                 </div>
               </div>
@@ -261,7 +264,7 @@ export function BackupModal({
             onClick={onClose}
             className="h-8 px-4 bg-card hover:bg-muted border border-border text-card-foreground text-xs font-medium rounded-sm active:scale-95 transition-all"
           >
-            關閉
+            Close
           </button>
         </div>
       </div>

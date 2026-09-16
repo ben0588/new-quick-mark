@@ -1,8 +1,9 @@
 # QuickMark 多語系國際化系統實作規格書 (next-intl Architecture Spec)
 
-> **優先級**：P1 (近期核心衝刺項目)  
-> **狀態**：規劃完成 / 待執行 (Feature Spec Ready)  
+> **優先級**：P1 (核心已交付項目)  
+> **狀態**：已完成 (Completed & Production Ready)  
 > **建立日期**：2026-09-16  
+> **完成日期**：2026-09-16  
 > **技術選型**：`next-intl` (v3.x / v4.x, App Router Native)  
 > **負責團隊**：QuickMark 快標開發團隊  
 > **關聯總藍圖**：[docs/plans/ROADMAP.md](../ROADMAP.md)

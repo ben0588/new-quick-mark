@@ -5,6 +5,7 @@ import { X, Tags, Trash2, Plus, Check } from 'lucide-react';
 import { TagItem, TagColor } from '@/types/bookmark';
 import { TAG_COLORS } from '@/lib/metadata';
 import { confirmDeleteSwal } from '@/lib/swal';
+import { useTranslations } from 'next-intl';
 
 interface TagManagerModalProps {
   /** 彈窗是否開啟 */
@@ -49,6 +50,9 @@ export function TagManagerModal({
   const [editingTagName, setEditingTagName] = useState<string | null>(null);
   const [editNameValue, setEditNameValue] = useState('');
   const [editColorValue, setEditColorValue] = useState<TagColor>('blue');
+
+  const t = useTranslations('Modal.tagManager');
+  const tSwal = useTranslations('SweetAlert');
 
   if (!isOpen) return null;
 
@@ -98,15 +102,11 @@ export function TagManagerModal({
    * 刪除標籤：附帶關聯數檢查之 SweetAlert2 二次確認
    */
   async function handleDelete(tagName: string) {
-    const count = tagCounts[tagName] || 0;
-    const confirmMsg =
-      count > 0
-        ? `目前有 ${count} 個書籤正在使用此標籤，刪除後將移除該標籤關聯。`
-        : `刪除後此標籤將自標籤庫中移除。`;
-
     const confirmed = await confirmDeleteSwal({
-      title: `確定要刪除標籤「${tagName}」嗎？`,
-      text: confirmMsg,
+      title: tSwal('deleteTagTitle'),
+      text: tSwal('deleteTagText', { name: tagName }),
+      confirmButtonText: tSwal('confirmDelete'),
+      cancelButtonText: tSwal('cancel'),
     });
 
     if (confirmed) {
@@ -126,8 +126,8 @@ export function TagManagerModal({
               <Tags className="w-4 h-4 stroke-[2]" />
             </div>
             <div>
-              <h2 className="font-semibold text-base text-foreground">標籤管理</h2>
-              <p className="text-xs text-muted-foreground">自訂 5 色色票標籤並管理關聯</p>
+              <h2 className="font-semibold text-base text-foreground">{t('title')}</h2>
+              <p className="text-xs text-muted-foreground">{t('color')}</p>
             </div>
           </div>
           <button
@@ -148,7 +148,7 @@ export function TagManagerModal({
               onChange={function (e) {
                 setNewTagName(e.target.value);
               }}
-              placeholder="新增標籤名稱..."
+              placeholder={t('addPlaceholder')}
               className="w-full sm:flex-1 h-8 px-3 bg-muted text-foreground placeholder:text-muted-foreground text-xs rounded-sm border border-border focus:outline-hidden focus:border-foreground"
             />
             {/* 5 色色彩選取圓點 */}
@@ -179,7 +179,7 @@ export function TagManagerModal({
               className="w-full sm:w-auto h-8 px-3 bg-primary text-primary-foreground text-xs font-medium rounded-sm flex items-center justify-center gap-1 active:scale-95 disabled:opacity-40 transition-all shrink-0"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2]" />
-              <span>新增</span>
+              <span>{t('addBtn')}</span>
             </button>
           </form>
         </div>
@@ -188,7 +188,7 @@ export function TagManagerModal({
         <div className="p-4 overflow-y-auto space-y-2 flex-1">
           {tags.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-xs">
-              尚未建立任何標籤
+              {t('noTags')}
             </div>
           ) : (
             tags.map((tag) => {
@@ -221,24 +221,26 @@ export function TagManagerModal({
                               onClick={function () {
                                 setEditColorValue(col);
                               }}
-                              className={`w-5 h-5 rounded-full flex items-center justify-center ${
-                                isSelected ? 'ring-2 ring-foreground' : 'opacity-70'
+                              className={`w-5 h-5 rounded-full flex items-center justify-center transition-transform ${
+                                isSelected ? 'ring-2 ring-foreground scale-110' : 'opacity-70'
                               }`}
                               style={{ backgroundColor: TAG_COLORS[col].hex }}
                             >
-                              {isSelected && <Check className="w-3 h-3 text-white" />}
+                              {isSelected && (
+                                <Check className="w-3 h-3 text-white stroke-[2.5]" />
+                              )}
                             </button>
                           );
                         })}
                       </div>
                     </div>
-                    <div className="flex items-center justify-end gap-1.5">
+                    <div className="flex items-center justify-end gap-2">
                       <button
                         type="button"
                         onClick={handleCancelEdit}
-                        className="h-7 px-2.5 rounded-sm border border-border bg-card text-xs"
+                        className="h-7 px-2.5 rounded-sm border border-border bg-card text-card-foreground text-xs"
                       >
-                        取消
+                        {t('cancel')}
                       </button>
                       <button
                         type="button"
@@ -247,7 +249,7 @@ export function TagManagerModal({
                         }}
                         className="h-7 px-3 rounded-sm bg-primary text-primary-foreground text-xs font-medium"
                       >
-                        完成
+                        {t('save')}
                       </button>
                     </div>
                   </div>
@@ -266,7 +268,7 @@ export function TagManagerModal({
                     />
                     <span className="font-medium text-xs text-foreground">{tag.name}</span>
                     <span className="text-[10px] text-muted-foreground font-mono bg-muted px-1.5 py-0.5 rounded-xs border border-border/60">
-                      {count} 個書籤
+                      {count}
                     </span>
                   </div>
 
@@ -278,7 +280,7 @@ export function TagManagerModal({
                       }}
                       className="px-2 py-1 text-xs text-muted-foreground hover:text-foreground active:scale-95 transition-all"
                     >
-                      編輯
+                      {t('edit')}
                     </button>
                     <button
                       type="button"
@@ -286,7 +288,7 @@ export function TagManagerModal({
                         handleDelete(tag.name);
                       }}
                       className="p-1 text-danger hover:text-danger/80 active:scale-90 transition-all"
-                      title="刪除標籤"
+                      title={t('delete')}
                     >
                       <Trash2 className="w-3.5 h-3.5 stroke-[1.8]" />
                     </button>
