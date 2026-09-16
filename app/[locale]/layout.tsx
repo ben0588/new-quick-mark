@@ -98,11 +98,6 @@ export async function generateMetadata({
       description: t("description"),
       images: ["/og-image.png"],
     },
-    verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-      ? {
-          google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-        }
-      : undefined,
   };
 }
 
