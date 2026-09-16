@@ -1,6 +1,13 @@
 # QuickMark 快標 - 專案規劃與計畫庫 (Project Plans Index)
 
-本目錄彙整 QuickMark 快標在各階段的產品需求規劃、技術架構評估與實作計畫。為保持架構清晰，計畫分為**「已實現 (Completed)」**與**「未實現 / 未來擴充 (Future)」**兩大分類管理。
+本目錄彙整 QuickMark 快標在各階段的產品演進藍圖、架構設計評估與具體實作計畫。為保持架構清晰與單一職責，文件分為**「總藍圖 (Roadmap)」**、**「已實現 (Completed)」**與**「待開發企劃 (Future)」**三大部分管理。
+
+---
+
+## 🧭 全域產品藍圖 (Global Roadmap)
+
+* 📖 [**QuickMark 產品演進與需求池總藍圖 (ROADMAP.md)**](./ROADMAP.md)  
+  收錄專案核心定位、需求優先級矩陣 (P1~P2)、條件觸發里程碑（瀏覽器擴充套件）、以及經架構辯證後「正式捨棄之項目（HTML 匯出、熱度清理、批次操作）」的深度決策紀錄。
 
 ---
 
@@ -8,12 +15,15 @@
 
 ```
 docs/plans/
+├── ROADMAP.md                           # 【全域藍圖】產品演進策略、需求矩陣與決策紀錄
 ├── completed/                           # 【已實現】已完成驗收並發布之實作計畫
 │   ├── 2026-09-14-quickmark-implementation-plan.md      # Phase 1: 基礎架構與核心功能
 │   ├── 2026-09-14-quickmark-phase2-enhancement-plan.md  # Phase 2: 精準點擊、SweetAlert2、404/Error
 │   └── 2026-09-14-layout-and-privacy-enhancement-plan.md # Phase 3: 全域 Layout 釘底、雙段主題、/privacy
-├── future/                              # 【未實現 / 待開發】未來擴充藍圖與技術預研
-│   └── 2026-09-14-performance-virtualization-and-roadmap.md # 大量書籤虛擬列表優化、瀏覽器插件、HTML匯出
+├── future/                              # 【待開發】各獨立功能的技術實作企劃 (Feature Specs)
+│   ├── 2026-09-16-i18n-multilingual-support.md          # P1: 多語系國際化系統 (繁中/英文切換)
+│   ├── 2026-09-16-custom-tag-color-palette.md           # P2: 標籤自訂調色盤系統 (Hex 選色)
+│   └── 2026-09-14-performance-virtualization.md         # 架構預研: 大量書籤虛擬化與切片渲染
 └── README.md                            # 本索引導覽文件
 ```
 
@@ -29,14 +39,16 @@ docs/plans/
 
 ---
 
-## 2. 未實現 / 未來擴充計畫 (Future Roadmaps)
+## 2. 待開發功能企劃 (Future Feature Specs)
 
-| 計畫文件 | 規劃主題 | 核心規劃重點 |
-| :--- | :---: | :--- |
-| [**大量書籤效能與擴充藍圖**](./future/2026-09-14-performance-virtualization-and-roadmap.md) | **架構評估 / Phase 4** | 1. **大量書籤高效渲染分析**：評估為何「傳統分頁」不適合工具型網站，並提出超過 300 筆時之純前端漸進切片 (Infinite Slice) 與虛擬列表 (`@tanstack/react-virtual`) 方案。<br>2. **Chrome / Edge 瀏覽器擴充套件**：一鍵右鍵存入本機。<br>3. **Netscape 標準 HTML 書籤匯出**：相容瀏覽器通用書籤格式。<br>4. **書籤使用熱度分析**：Top 5 常用與清理建議。<br>5. **多語系 (i18n)**：繁中與英文雙語切換。 |
+| 優先序 | 企劃文件 | 規劃主題 | 核心規劃重點 |
+| :---: | :--- | :---: | :--- |
+| **P1** | [**多語系國際化系統**](./future/2026-09-16-i18n-multilingual-support.md) | **國際化 / i18n** | 繁中/英文雙語系切換、本地偏好持久化、無閃爍輕量級 Dictionary 架構、多語系 SEO Meta。 |
+| **P2** | [**標籤自訂調色盤系統**](./future/2026-09-16-custom-tag-color-palette.md) | **體驗優化** | 突破預設 5 色限制、支援原生調色盤與任意 Hex 選色、動態半透明徽章計算、向下完全相容。 |
+| **預研** | [**大量書籤效能與虛擬渲染**](./future/2026-09-14-performance-virtualization.md) | **架構預研** | 超過 300 筆時之純前端漸進切片 (Infinite Slice) 與虛擬列表 (`@tanstack/react-virtual`) 技術儲備。 |
 
 ---
 
 ## 3. 計畫維護規範
-- **新功能提案**：新需求應先於 `future/` 建立詳細規劃或在 Roadmap 中增修。
+- **宏觀藍圖 vs 單一企劃**：宏觀方向、決策紀錄與優先級維護於 [ROADMAP.md](./ROADMAP.md)；具體功能的技術細節與驗收標準獨立記錄於 `future/`。
 - **計畫驗收歸檔**：一旦功能經過實作、Lint/Build 驗證並通過驗收，將計畫移動至 `completed/`，並同步更新 [docs/CHANGELOG.md](../CHANGELOG.md)。
