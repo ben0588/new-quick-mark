@@ -10,9 +10,11 @@ import {
   Plus,
   Pin,
   Image as ImageIcon,
+  Languages,
 } from 'lucide-react';
 import { BookmarkItem, TagItem } from '@/types/bookmark';
-import { normalizeUrl, extractDomain, TAG_COLORS } from '@/lib/metadata';
+import { normalizeUrl, extractDomain, getTagColorMeta } from '@/lib/metadata';
+import { getPreferences } from '@/lib/storage';
 import { useTranslations } from 'next-intl';
 
 interface BookmarkModalProps {
@@ -65,13 +67,40 @@ function BookmarkFormContent({
   const [favicon, setFavicon] = useState(initialData?.favicon || '');
   const [tags, setTags] = useState<string[]>(initialData?.tags || []);
   const [isPinned, setIsPinned] = useState(initialData?.isPinned || false);
+  const [githubStars, setGithubStars] = useState<number | undefined>(initialData?.githubStars);
 
   // 狀態與錯誤提示
   const [isFetching, setIsFetching] = useState(false);
+  const [isTranslating, setIsTranslating] = useState(false);
   const [newTagInput, setNewTagInput] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
   const isEditMode = !!initialData;
+
+  /**
+   * 手動將當前描述翻譯成繁體中文
+   */
+  async function handleTranslateDescription() {
+    if (!description.trim() || isTranslating) return;
+    setIsTranslating(true);
+    try {
+      const res = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: description.trim() }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.translated) {
+          setDescription(data.translated);
+        }
+      }
+    } catch (err) {
+      console.warn('Translate error:', err);
+    } finally {
+      setIsTranslating(false);
+    }
+  }
 
   /**
    * 呼叫後端 `/api/metadata` 自動爬取網站資訊：
@@ -103,9 +132,32 @@ function BookmarkFormContent({
 
       const data = await res.json();
       if (data.title) setTitle(data.title);
-      if (data.description) setDescription(data.description);
       if (data.image) setImage(data.image);
       if (data.favicon) setFavicon(data.favicon);
+      if (data.githubStars !== undefined) setGithubStars(data.githubStars);
+
+      let fetchedDesc = data.description || '';
+      if (fetchedDesc) {
+        try {
+          const prefs = await getPreferences();
+          if (prefs.autoTranslateDescription) {
+            const transRes = await fetch('/api/translate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: fetchedDesc }),
+            });
+            if (transRes.ok) {
+              const transData = await transRes.json();
+              if (transData.translated) {
+                fetchedDesc = transData.translated;
+              }
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
+      if (fetchedDesc) setDescription(fetchedDesc);
     } catch (err) {
       console.warn('Metadata fetch error:', err);
       const domain = extractDomain(normalized);
@@ -176,6 +228,7 @@ function BookmarkFormContent({
       tags,
       isPinned,
       clickCount: initialData ? initialData.clickCount : 0,
+      githubStars,
       createdAt: initialData ? initialData.createdAt : Date.now(),
       updatedAt: Date.now(),
     };
@@ -304,9 +357,23 @@ function BookmarkFormContent({
 
         {/* 網站描述輸入 */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
-            {t('descLabel')}
-          </label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {t('descLabel')}
+            </label>
+            {description.trim() && (
+              <button
+                type="button"
+                onClick={handleTranslateDescription}
+                disabled={isTranslating}
+                title="將描述翻譯成繁體中文"
+                className="text-[11px] text-primary hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50"
+              >
+                <Languages className="w-3 h-3 stroke-[2]" />
+                <span>{isTranslating ? '翻譯中...' : '翻譯成繁中'}</span>
+              </button>
+            )}
+          </div>
           <textarea
             rows={2}
             value={description}
@@ -360,7 +427,7 @@ function BookmarkFormContent({
           <div className="flex flex-wrap gap-1.5 mb-2 max-h-24 overflow-y-auto">
             {existingTags.map((tItem) => {
               const isSelected = tags.includes(tItem.name);
-              const colorMeta = TAG_COLORS[tItem.color] || TAG_COLORS.default;
+              const colorMeta = getTagColorMeta(tItem.color, isSelected);
               return (
                 <button
                   key={tItem.name}
@@ -368,9 +435,10 @@ function BookmarkFormContent({
                   onClick={function () {
                     handleToggleTag(tItem.name);
                   }}
-                  className={`h-6 px-2 rounded-sm text-xs font-medium border flex items-center gap-1 transition-all active:scale-95 ${
+                  style={isSelected ? colorMeta.style : undefined}
+                  className={`h-6 px-2 rounded-sm text-xs font-medium border flex items-center gap-1 transition-all active:scale-95 cursor-pointer ${
                     isSelected
-                      ? colorMeta.activeClass
+                      ? colorMeta.className
                       : 'bg-muted/50 text-muted-foreground border-border hover:bg-muted'
                   }`}
                 >

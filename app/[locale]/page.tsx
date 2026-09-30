@@ -22,7 +22,7 @@ import { CompactGridCard } from '@/components/cards/CompactGridCard';
 import { ListViewRow } from '@/components/cards/ListViewRow';
 import { BookmarkModal } from '@/components/BookmarkModal';
 import { TagManagerModal } from '@/components/TagManagerModal';
-import { BackupModal } from '@/components/BackupModal';
+import { SettingsModal } from '@/components/SettingsModal';
 import { EmptyState } from '@/components/EmptyState';
 import { Loader2 } from 'lucide-react';
 import { confirmDeleteSwal } from '@/lib/swal';
@@ -54,6 +54,7 @@ export default function HomePage() {
     registerOpenAddModal,
     registerOpenTagModal,
     registerOpenBackupModal,
+    registerOpenSettingsModal,
   } = useBookmarkContext();
 
   // 核心資料狀態
@@ -68,7 +69,8 @@ export default function HomePage() {
   const [isBookmarkModalOpen, setIsBookmarkModalOpen] = useState(false);
   const [editingBookmark, setEditingBookmark] = useState<BookmarkItem | null>(null);
   const [isTagModalOpen, setIsTagModalOpen] = useState(false);
-  const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [settingsModalTab, setSettingsModalTab] = useState<'preferences' | 'backup'>('preferences');
 
   useEffect(() => {
     async function initData() {
@@ -103,9 +105,19 @@ export default function HomePage() {
       setIsTagModalOpen(true);
     });
     registerOpenBackupModal(() => {
-      setIsBackupModalOpen(true);
+      setSettingsModalTab('backup');
+      setIsSettingsModalOpen(true);
     });
-  }, [registerOpenAddModal, registerOpenTagModal, registerOpenBackupModal]);
+    registerOpenSettingsModal((tab) => {
+      if (tab) setSettingsModalTab(tab);
+      setIsSettingsModalOpen(true);
+    });
+  }, [
+    registerOpenAddModal,
+    registerOpenTagModal,
+    registerOpenBackupModal,
+    registerOpenSettingsModal,
+  ]);
 
   const tagCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -495,13 +507,14 @@ export default function HomePage() {
         onDeleteTag={handleDeleteTag}
       />
 
-      <BackupModal
-        isOpen={isBackupModalOpen}
+      <SettingsModal
+        isOpen={isSettingsModalOpen}
         onClose={function () {
-          setIsBackupModalOpen(false);
+          setIsSettingsModalOpen(false);
         }}
         onDataChanged={handleRefreshAllData}
         totalBookmarks={bookmarks.length}
+        initialTab={settingsModalTab}
       />
     </div>
   );

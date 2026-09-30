@@ -9,9 +9,10 @@ import {
   ExternalLink,
   Globe,
   MousePointerClick,
+  Star,
 } from 'lucide-react';
 import { BookmarkItem, TagItem } from '@/types/bookmark';
-import { TAG_COLORS } from '@/lib/metadata';
+import { getTagColorMeta, formatNumberK } from '@/lib/metadata';
 import { useTranslations } from 'next-intl';
 
 interface ListViewRowProps {
@@ -141,6 +142,12 @@ export function ListViewRow({
           <span className="text-xs text-muted-foreground font-mono truncate">
             {bookmark.domain}
           </span>
+          {bookmark.githubStars !== undefined && bookmark.githubStars > 0 && (
+            <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.2 rounded-xs bg-muted text-[10px] font-mono text-[var(--color-accent-yellow)] border border-border/60 shrink-0">
+              <Star className="w-2.5 h-2.5 fill-current stroke-[1.5]" />
+              {formatNumberK(bookmark.githubStars)}
+            </span>
+          )}
         </div>
       </div>
 
@@ -151,11 +158,12 @@ export function ListViewRow({
           {bookmark.tags &&
             bookmark.tags.slice(0, 3).map((tag) => {
               const colorKey = tagColorMap.get(tag) || 'default';
-              const meta = TAG_COLORS[colorKey] || TAG_COLORS.default;
+              const meta = getTagColorMeta(colorKey);
               return (
                 <span
                   key={tag}
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-medium border ${meta.bgClass} ${meta.textClass} ${meta.borderClass}`}
+                  style={meta.style}
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-medium border ${meta.className}`}
                 >
                   <span
                     className="w-1.5 h-1.5 rounded-full"

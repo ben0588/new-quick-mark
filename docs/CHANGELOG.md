@@ -7,7 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-09-30
+
 ### Added
+- **偏好設定與資料備份整合中心 (`components/SettingsModal.tsx`, `components/layout/Header.tsx`)**：
+  - **齒輪按鈕整合**：將原導覽列獨立的「資料庫備份」按鈕與新增之「偏好設定」整合成單一極簡齒輪圖示按鈕 (`Settings` icon)，精簡頂部工具列寬度。
+  - **雙分頁設定面板**：
+    - **偏好設定 (Preferences)**：自動翻譯開關切換、本地偏好設定即時儲存至 IndexedDB。
+    - **資料備份 (Backup & Restore)**：保留原有的 JSON 備份檔匯出、增量合併/清空覆蓋還原、示範資料載入與危險區重置清除功能。
+  - **中英雙語系深度整合**：所有設定文字、提示訊息與狀態回饋完整適配 `messages/zh-tw.json` 與 `messages/en.json`。
+- **網站描述自動繁中翻譯與手動一鍵翻譯 (`app/api/translate/route.ts`, `components/BookmarkModal.tsx`)**：
+  - **免金鑰翻譯代理端點**：建立 Next.js API 端點 (`/api/translate`)，代理 Google 翻譯 API（繁體中文 `zh-TW`），無需申請第三方 API Key 或綁定信用卡。
+  - **智慧自動翻譯**：在「偏好設定」開啟自動翻譯時，貼上外文網址抓取 Metadata 完成後自動將英文等外文描述翻譯為流暢繁體中文。
+  - **彈窗手動一鍵翻譯**：在 `BookmarkModal` 描述欄位右上方常駐提供「翻譯成繁中 / Translate to TC」快速按鈕，方便隨時手動轉換。
+- **全色域標籤自訂調色盤系統 (`components/TagManagerModal.tsx`, `lib/metadata.ts`, `types/bookmark.ts`)**：
+  - **向後相容色彩型別**：型別定義擴充為 `TagColor = PresetTagColor | string`，完美承接舊版 5 種預設顏色與任意 Hex 自訂色碼。
+  - **11 種精選色票 + 原生吸管調色盤**：精選 11 種高質感調色盤（曜石黑、皇家藍、森林綠、珊瑚橘、琥珀金、深石青、玫瑰粉、天藍、紫羅蘭、沉穩灰、酒紅），並內建原生 `<input type="color">` 全色域調色盤與螢幕取色吸管工具。
+  - **動態色彩引擎 (`getTagColorMeta`)**：自訂 Hex 色彩純前端演算法自動生成 10% 透明度背景（`#rrggbbaa`）與 25% 透明度邊框，在首頁標籤列、大卡、小卡、清單及編輯器中皆維持高對比與曜石黑美學。
+- **GitHub Repository 星星數抓取與 Hover 平滑替換微互動 (`app/api/metadata/route.ts`, `components/cards/`, `lib/metadata.ts`)**：
+  - **Star 星星數自動提取**：在 `/api/metadata` 自動偵測 GitHub 網址，優先透過 GitHub API（HTML 正則備援）擷取 `stargazers_count`，支援 `bookmark.githubStars` 欄位儲存。
+  - **數值視覺格式化 (`formatNumberK`)**：將大型星數智能格式化為易讀形式（如 `★ 232k`、`★ 1.2k`）。
+  - **右上角微互動切換**：在 `RichGridCard` 與 `CompactGridCard` 右上角常駐半透明金色星星標章，游標 Hover 時星星標章平滑淡出、操作按鈕組平滑淡入，達到美觀與功能的完美平衡。
+  - **示範資料更新**：更新 `SAMPLE_BOOKMARKS`，預先內建 Next.js、Tailwind CSS、Figma 等熱門開源專案之 GitHub 星星數。
+
+### Changed
+- **備份與偏好設定狀態整合 (`lib/storage.ts`)**：JSON 備份檔匯出及還原機制擴充納入使用者偏好設定 (`preferences`)，實現跨裝置無縫同步體驗。
+- **標籤管理彈窗互動優化**：新增與編輯標籤時即時顯示當前選取之顏色膠囊與 Hex 色碼標籤。
 - **`next-intl` 多語系國際化系統 (Traditional Chinese `zh-tw` & English `en`)**：
   - **App Router 架構遷移與原生配置**：引入 `next-intl` (v4/v3 App Router Native)，採用對稱式路由 `localePrefix: 'always'`（`/zh-tw/`、`/en/`），完美適應 Next.js `trailingSlash: true`，杜絕 Googlebot 307 重導向陷阱。
   - **Next.js 16 `proxy.ts` 整合**：於 Next.js 16 全新中繼代理機制 `proxy.ts` 內嵌 `createMiddleware(routing)`，保留全站靜態資源與 `/api/metadata` 最佳效能轉發，並對多語系頁面自動分流。

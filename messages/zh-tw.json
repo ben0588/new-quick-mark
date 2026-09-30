@@ -13,6 +13,8 @@
     "addBookmark": "新增書籤",
     "manageTags": "標籤管理",
     "backupRestore": "備份還原",
+    "settings": "設定",
+    "preferences": "偏好設定",
     "theme": "切換主題",
     "themeDark": "深色",
     "themeLight": "淺色",
@@ -112,6 +114,22 @@
       "importing": "匯入中...",
       "importSuccess": "成功匯入 {count} 筆書籤！",
       "invalidFile": "無效的備份檔案格式，請確認檔案內容正確。"
+    },
+    "settings": {
+      "title": "設定與資料管理",
+      "tabPreferences": "偏好設定",
+      "tabBackup": "資料備份",
+      "autoTranslateTitle": "自動翻譯網頁描述為繁體中文",
+      "autoTranslateDesc": "從外部網址擷取中繼資料時，若描述非繁體中文（如英文、日文），自動轉換為繁體中文。",
+      "statusSaved": "偏好設定已自動儲存",
+      "storageStats": "本機儲存庫統計",
+      "totalBookmarks": "現有書籤數",
+      "dangerZone": "重設與示範資料",
+      "loadSampleBtn": "載入精選示範資料",
+      "loadSampleDesc": "載入 GitHub、Next.js、Figma 等精選示範書籤與預設標籤。",
+      "clearAllBtn": "清空本機所有資料",
+      "clearAllDesc": "徹底清空本地 IndexedDB 中的所有書籤、標籤與偏好設定。",
+      "close": "關閉"
     }
   },
   "SweetAlert": {
@@ -119,6 +137,9 @@
     "deleteBookmarkText": "刪除「{title}」後將無法從本機還原。",
     "deleteTagTitle": "確定要刪除標籤？",
     "deleteTagText": "刪除標籤「{name}」不會刪除書籤，僅會從關聯書籤中移除此標籤。",
+    "clearAllTitle": "確定要清空所有資料嗎？",
+    "clearAllText": "此動作將徹底刪除本機 IndexedDB 的所有書籤與標籤，且無法復原！",
+    "confirmClear": "確定清空",
     "confirmDelete": "確定刪除",
     "cancel": "取消",
     "deleted": "已成功刪除"

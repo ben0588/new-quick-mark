@@ -23,9 +23,12 @@ interface BookmarkContextType {
   /** 開啟「標籤管理」彈窗委派函式 */
   openTagModal: () => void;
   registerOpenTagModal: (fn: () => void) => void;
-  /** 開啟「備份與還原」彈窗委派函式 */
+  /** 開啟「備份與還原」彈窗委派函式（相容舊稱） */
   openBackupModal: () => void;
   registerOpenBackupModal: (fn: () => void) => void;
+  /** 開啟「設定與資料管理」彈窗委派函式 */
+  openSettingsModal: (tab?: 'preferences' | 'backup') => void;
+  registerOpenSettingsModal: (fn: (tab?: 'preferences' | 'backup') => void) => void;
 }
 
 const BookmarkContext = createContext<BookmarkContextType | null>(null);
@@ -57,6 +60,7 @@ export function BookmarkProvider({ children }: { children: React.ReactNode }) {
   const openAddModalRef = React.useRef<(() => void) | null>(null);
   const openTagModalRef = React.useRef<(() => void) | null>(null);
   const openBackupModalRef = React.useRef<(() => void) | null>(null);
+  const openSettingsModalRef = React.useRef<((tab?: 'preferences' | 'backup') => void) | null>(null);
 
   /** 觸發開啟「新增書籤」彈窗 */
   const openAddModal = React.useCallback(() => {
@@ -80,13 +84,34 @@ export function BookmarkProvider({ children }: { children: React.ReactNode }) {
 
   /** 觸發開啟「備份與還原」彈窗 */
   const openBackupModal = React.useCallback(() => {
-    openBackupModalRef.current?.();
+    if (openSettingsModalRef.current) {
+      openSettingsModalRef.current('backup');
+    } else {
+      openBackupModalRef.current?.();
+    }
   }, []);
 
   /** 註冊開啟「備份與還原」彈窗之執行函式 */
   const registerOpenBackupModal = React.useCallback((fn: () => void) => {
     openBackupModalRef.current = fn;
   }, []);
+
+  /** 觸發開啟「設定中心」彈窗 */
+  const openSettingsModal = React.useCallback((tab?: 'preferences' | 'backup') => {
+    if (openSettingsModalRef.current) {
+      openSettingsModalRef.current(tab);
+    } else {
+      openBackupModalRef.current?.();
+    }
+  }, []);
+
+  /** 註冊開啟「設定中心」彈窗之執行函式 */
+  const registerOpenSettingsModal = React.useCallback(
+    (fn: (tab?: 'preferences' | 'backup') => void) => {
+      openSettingsModalRef.current = fn;
+    },
+    []
+  );
 
   return (
     <BookmarkContext.Provider
@@ -105,6 +130,8 @@ export function BookmarkProvider({ children }: { children: React.ReactNode }) {
         registerOpenTagModal,
         openBackupModal,
         registerOpenBackupModal,
+        openSettingsModal,
+        registerOpenSettingsModal,
       }}
     >
       {children}

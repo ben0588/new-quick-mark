@@ -10,10 +10,11 @@ import {
   ExternalLink,
   Globe,
   MousePointerClick,
+  Star,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { BookmarkItem, TagItem } from '@/types/bookmark';
-import { TAG_COLORS } from '@/lib/metadata';
+import { getTagColorMeta, formatNumberK } from '@/lib/metadata';
 
 interface RichGridCardProps {
   /** 書籤本體資料（包含標題、網址、描述、封面圖、標籤、點擊次數等） */
@@ -127,6 +128,14 @@ export function RichGridCard({
           </div>
         )}
 
+        {/* 右上角 GitHub 星星數徽章（平時常駐，Hover 時淡出讓位給操作按鈕） */}
+        {bookmark.githubStars !== undefined && bookmark.githubStars > 0 && (
+          <div className="absolute top-2.5 right-2.5 flex items-center gap-1 px-2 py-0.5 rounded-sm bg-background/90 backdrop-blur-xs border border-border/80 text-[11px] font-mono text-[var(--color-accent-yellow)] shadow-xs transition-opacity duration-200 group-hover:opacity-0 group-hover:pointer-events-none">
+            <Star className="w-3 h-3 fill-current stroke-[1.5]" />
+            <span>{formatNumberK(bookmark.githubStars)}</span>
+          </div>
+        )}
+
         {/* 懸浮捷徑按鈕列 (Hover 時顯現) */}
         <div className="absolute top-2.5 right-2.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-background/90 backdrop-blur-xs p-1 rounded-sm border border-border shadow-xs">
           <button
@@ -207,11 +216,12 @@ export function RichGridCard({
             {bookmark.tags && bookmark.tags.length > 0 ? (
               bookmark.tags.slice(0, 3).map((tag) => {
                 const colorKey = tagColorMap.get(tag) || 'default';
-                const meta = TAG_COLORS[colorKey] || TAG_COLORS.default;
+                const meta = getTagColorMeta(colorKey);
                 return (
                   <span
                     key={tag}
-                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[11px] font-medium border ${meta.bgClass} ${meta.textClass} ${meta.borderClass}`}
+                    style={meta.style}
+                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[11px] font-medium border ${meta.className}`}
                   >
                     <span
                       className="w-1.5 h-1.5 rounded-full"

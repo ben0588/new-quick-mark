@@ -5,6 +5,7 @@ import {
   ViewMode,
   BackupData,
   TagColor,
+  UserPreferences,
 } from "@/types/bookmark";
 
 /**
@@ -14,7 +15,15 @@ const STORAGE_KEYS = {
   BOOKMARKS: "quickmark_bookmarks",
   TAGS: "quickmark_tags",
   VIEW_MODE: "quickmark_view_mode",
+  PREFERENCES: "quickmark_preferences",
 } as const;
+
+/**
+ * 預設使用者偏好設定
+ */
+export const DEFAULT_PREFERENCES: UserPreferences = {
+  autoTranslateDescription: false,
+};
 
 /**
  * 預設標籤資料集：涵蓋 Webflow 5 色色票
@@ -33,9 +42,9 @@ export const DEFAULT_TAGS: TagItem[] = [
 export const SAMPLE_BOOKMARKS: BookmarkItem[] = [
   {
     id: "sample-1",
-    url: "https://github.com",
-    title: "GitHub",
-    description: "世界領先的軟體開發平台，用於版本控制與程式碼託管協作。",
+    url: "https://github.com/facebook/react",
+    title: "facebook/react: The library for web and native user interfaces",
+    description: "世界領先的聲明式前端使用者介面構建庫。",
     image:
       "https://images.ctfassets.net/8aevphvgewt8/4pe4eOtUJ0ARpZRE4fNekf/f52b1f9c52f059a33170229883731ed0/GH-Homepage-Universe-img.png",
     favicon: "https://github.githubassets.com/favicons/favicon.png",
@@ -43,6 +52,7 @@ export const SAMPLE_BOOKMARKS: BookmarkItem[] = [
     tags: ["開發", "工具"],
     isPinned: true,
     clickCount: 12,
+    githubStars: 232000,
     createdAt: Date.now() - 3600000 * 24 * 3,
     updatedAt: Date.now() - 3600000 * 24 * 3,
   },
@@ -323,17 +333,43 @@ export async function saveViewMode(mode: ViewMode): Promise<void> {
 }
 
 /**
+ * 取得使用者偏好設定
+ * @returns {Promise<UserPreferences>}
+ */
+export async function getPreferences(): Promise<UserPreferences> {
+  try {
+    const prefs = await get<UserPreferences>(STORAGE_KEYS.PREFERENCES);
+    return {
+      ...DEFAULT_PREFERENCES,
+      ...(prefs || {}),
+    };
+  } catch {
+    return DEFAULT_PREFERENCES;
+  }
+}
+
+/**
+ * 儲存使用者偏好設定
+ * @param {UserPreferences} prefs
+ */
+export async function savePreferences(prefs: UserPreferences): Promise<void> {
+  await set(STORAGE_KEYS.PREFERENCES, prefs);
+}
+
+/**
  * 匯出完整 JSON 備份檔案內容字串
  * @returns {Promise<string>} 格式化後的 JSON 字串
  */
 export async function exportBackupJson(): Promise<string> {
   const bookmarks = await getBookmarks();
   const tags = await getTags();
+  const preferences = await getPreferences();
   const backup: BackupData = {
     version: 1,
     exportedAt: Date.now(),
     bookmarks,
     tags,
+    preferences,
   };
   return JSON.stringify(backup, null, 2);
 }
@@ -368,6 +404,9 @@ export async function importBackupJson(
       if (importedTags.length > 0) {
         await saveTagsList(importedTags);
       }
+      if (parsed.preferences) {
+        await savePreferences(parsed.preferences);
+      }
       return {
         success: true,
         count: importedBookmarks.length,
@@ -400,6 +439,14 @@ export async function importBackupJson(
       tagMap.set(t.name.toLowerCase(), t);
     }
     await saveTagsList(Array.from(tagMap.values()));
+
+    if (parsed.preferences) {
+      const currentPrefs = await getPreferences();
+      await savePreferences({
+        ...currentPrefs,
+        ...parsed.preferences,
+      });
+    }
 
     return {
       success: true,
@@ -435,4 +482,5 @@ export async function clearAllData(): Promise<void> {
   await del(STORAGE_KEYS.BOOKMARKS);
   await del(STORAGE_KEYS.TAGS);
   await del(STORAGE_KEYS.VIEW_MODE);
+  await del(STORAGE_KEYS.PREFERENCES);
 }

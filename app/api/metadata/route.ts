@@ -183,7 +183,76 @@ export async function POST(request: NextRequest) {
       favicon = fallbackFavicon;
     }
 
-    // 6. 回傳標準化中繼資料結構
+    // 6. 若為 GitHub Repository，嘗試取得 Stars 星星數
+    let githubStars: number | undefined = undefined;
+    if (domain === 'github.com') {
+      try {
+        const parsed = new URL(targetUrl);
+        const pathParts = parsed.pathname.split('/').filter(Boolean);
+        if (pathParts.length >= 2) {
+          const [owner, repo] = pathParts;
+          const reserved = [
+            'features',
+            'topics',
+            'collections',
+            'trending',
+            'events',
+            'readme',
+            'security',
+            'enterprise',
+            'pricing',
+            'login',
+            'signup',
+            'explore',
+            'settings',
+            'notifications',
+          ];
+          if (!reserved.includes(owner.toLowerCase())) {
+            // 優先嘗試 GitHub 公開 API
+            const ghController = new AbortController();
+            const ghTimeout = setTimeout(() => ghController.abort(), 3000);
+            try {
+              const ghRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
+                signal: ghController.signal,
+                headers: {
+                  'User-Agent': 'QuickMark/1.0',
+                  Accept: 'application/vnd.github.v3+json',
+                },
+              });
+              if (ghRes.ok) {
+                const ghData = await ghRes.json();
+                if (typeof ghData.stargazers_count === 'number') {
+                  githubStars = ghData.stargazers_count;
+                }
+              }
+            } catch {
+              // 忽略 API 異常
+            } finally {
+              clearTimeout(ghTimeout);
+            }
+
+            // 若 API 遇 Rate Limit 或超時，從 HTML 解析星星備援
+            if (githubStars === undefined && html) {
+              const starMatch =
+                html.match(/id=["']repo-stars-counter-star["'][^>]*title=["']([^"']+)["']/i) ||
+                html.match(/id=["']repo-stars-counter-star["'][^>]*>([^<]+)<\/span>/i) ||
+                html.match(/["']stargazers_count["']\s*:\s*(\d+)/i);
+              if (starMatch && starMatch[1]) {
+                const rawNum = starMatch[1].replace(/,/g, '').trim();
+                const parsedNum = parseInt(rawNum, 10);
+                if (!isNaN(parsedNum)) {
+                  githubStars = parsedNum;
+                }
+              }
+            }
+          }
+        }
+      } catch (ghErr) {
+        console.warn('GitHub stars extraction error:', (ghErr as Error).message);
+      }
+    }
+
+    // 7. 回傳標準化中繼資料結構
     return NextResponse.json({
       url: targetUrl,
       domain,
@@ -191,6 +260,7 @@ export async function POST(request: NextRequest) {
       description: description || '',
       image,
       favicon: favicon || fallbackFavicon,
+      githubStars,
     });
   } catch (error) {
     return NextResponse.json(

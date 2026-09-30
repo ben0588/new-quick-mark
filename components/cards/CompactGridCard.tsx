@@ -10,9 +10,10 @@ import {
   ExternalLink,
   Globe,
   MousePointerClick,
+  Star,
 } from 'lucide-react';
 import { BookmarkItem, TagItem } from '@/types/bookmark';
-import { TAG_COLORS } from '@/lib/metadata';
+import { getTagColorMeta, formatNumberK } from '@/lib/metadata';
 import { useTranslations } from 'next-intl';
 
 interface CompactGridCardProps {
@@ -119,36 +120,53 @@ export function CompactGridCard({
             </div>
           </div>
 
-          {/* 懸浮捷徑操作按鈕 */}
-          <div className="flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
-            <button
-              type="button"
-              onClick={handlePinClick}
-              title={bookmark.isPinned ? t('unpin') : t('pin')}
-              className="p-1 rounded-xs text-muted-foreground hover:text-foreground active:scale-90 transition-all"
+          {/* 操作與星星容器 */}
+          <div className="relative flex items-center justify-end shrink-0">
+            {/* 右上角 GitHub 星星數徽章（平時常駐，Hover 時淡出） */}
+            {bookmark.githubStars !== undefined && bookmark.githubStars > 0 && (
+              <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-muted/80 text-[10px] font-mono text-[var(--color-accent-yellow)] border border-border/60 transition-opacity duration-200 group-hover:opacity-0 group-hover:pointer-events-none">
+                <Star className="w-2.5 h-2.5 fill-current stroke-[1.5]" />
+                <span>{formatNumberK(bookmark.githubStars)}</span>
+              </div>
+            )}
+
+            {/* 懸浮捷徑操作按鈕 */}
+            <div
+              className={`flex items-center gap-1 ${
+                bookmark.githubStars && bookmark.githubStars > 0
+                  ? 'absolute right-0 opacity-0 group-hover:opacity-100 transition-opacity bg-card shadow-xs rounded-sm p-0.5 border border-border'
+                  : 'opacity-60 group-hover:opacity-100 transition-opacity'
+              }`}
             >
-              {bookmark.isPinned ? (
-                <PinOff className="w-3.5 h-3.5 stroke-[2]" />
-              ) : (
-                <Pin className="w-3.5 h-3.5 stroke-[2]" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={handleEditClick}
-              title={t('edit')}
-              className="p-1 rounded-xs text-muted-foreground hover:text-foreground active:scale-90 transition-all"
-            >
-              <Pencil className="w-3.5 h-3.5 stroke-[2]" />
-            </button>
-            <button
-              type="button"
-              onClick={handleDeleteClick}
-              title={t('delete')}
-              className="p-1 rounded-xs text-danger hover:text-danger/80 active:scale-90 transition-all"
-            >
-              <Trash2 className="w-3.5 h-3.5 stroke-[2]" />
-            </button>
+              <button
+                type="button"
+                onClick={handlePinClick}
+                title={bookmark.isPinned ? t('unpin') : t('pin')}
+                className="p-1 rounded-xs text-muted-foreground hover:text-foreground active:scale-90 transition-all cursor-pointer"
+              >
+                {bookmark.isPinned ? (
+                  <PinOff className="w-3.5 h-3.5 stroke-[2]" />
+                ) : (
+                  <Pin className="w-3.5 h-3.5 stroke-[2]" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleEditClick}
+                title={t('edit')}
+                className="p-1 rounded-xs text-muted-foreground hover:text-foreground active:scale-90 transition-all cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5 stroke-[2]" />
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteClick}
+                title={t('delete')}
+                className="p-1 rounded-xs text-danger hover:text-danger/80 active:scale-90 transition-all cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5 stroke-[2]" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -168,11 +186,12 @@ export function CompactGridCard({
           {bookmark.tags && bookmark.tags.length > 0 ? (
             bookmark.tags.slice(0, 2).map((tag) => {
               const colorKey = tagColorMap.get(tag) || 'default';
-              const meta = TAG_COLORS[colorKey] || TAG_COLORS.default;
+              const meta = getTagColorMeta(colorKey);
               return (
                 <span
                   key={tag}
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-medium border ${meta.bgClass} ${meta.textClass} ${meta.borderClass}`}
+                  style={meta.style}
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-medium border ${meta.className}`}
                 >
                   <span
                     className="w-1.5 h-1.5 rounded-full"

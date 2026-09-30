@@ -11,7 +11,7 @@ import {
   Grid3X3,
   List,
   Tags,
-  Database,
+  Settings,
   Plus,
   ArrowUpDown,
   Sun,
@@ -55,7 +55,7 @@ export function Header() {
     totalBookmarks,
     openAddModal,
     openTagModal,
-    openBackupModal,
+    openSettingsModal,
   } = useBookmarkContext();
 
   /**
@@ -309,15 +309,15 @@ export function Header() {
                   <span>{t("Common.manageTags")}</span>
                 </button>
 
-                {/* 備份與還原彈窗觸發按鈕 */}
+                {/* 設定中心（偏好與備份）彈窗觸發按鈕 */}
                 <button
                   type="button"
-                  onClick={openBackupModal}
-                  title={t("Common.backupRestore")}
-                  className="bg-muted hover:bg-card text-card-foreground border-border hidden h-9 w-[94px] cursor-pointer items-center justify-center gap-1.5 rounded-sm border text-xs font-medium transition-all active:scale-95 sm:flex"
+                  onClick={() => openSettingsModal()}
+                  title={t("Common.settings")}
+                  className="bg-muted hover:bg-card text-card-foreground border-border hidden h-9 w-[80px] cursor-pointer items-center justify-center gap-1.5 rounded-sm border text-xs font-medium transition-all active:scale-95 sm:flex"
                 >
-                  <Database className="text-muted-foreground h-3.5 w-3.5 stroke-[1.8]" />
-                  <span>{t("Common.backupRestore")}</span>
+                  <Settings className="text-muted-foreground h-3.5 w-3.5 stroke-[1.8]" />
+                  <span>{t("Common.settings")}</span>
                 </button>
 
                 {/* 主要行動 CTA：「+ 新增書籤」 */}

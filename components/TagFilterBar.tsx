@@ -3,7 +3,7 @@
 import React from 'react';
 import { TagX } from 'lucide-react';
 import { TagItem } from '@/types/bookmark';
-import { TAG_COLORS } from '@/lib/metadata';
+import { getTagColorMeta } from '@/lib/metadata';
 import { useTranslations } from 'next-intl';
 
 interface TagFilterBarProps {
@@ -113,11 +113,11 @@ export function TagFilterBar({
             <div className="h-4 w-px bg-border shrink-0 mx-0.5" />
           )}
 
-          {/* 各個 5 色標籤膠囊 */}
+          {/* 各個自訂色彩標籤膠囊 */}
           {tags.map((tag) => {
             const isSelected = selectedTags.includes(tag.name);
             const count = tagCounts[tag.name] || 0;
-            const colorMeta = TAG_COLORS[tag.color] || TAG_COLORS.default;
+            const colorMeta = getTagColorMeta(tag.color, isSelected);
 
             return (
               <button
@@ -126,13 +126,14 @@ export function TagFilterBar({
                 onClick={function () {
                   onToggleTag(tag.name);
                 }}
+                style={isSelected ? colorMeta.style : undefined}
                 className={`h-7 px-2.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all active:scale-95 border ${
                   isSelected
-                    ? colorMeta.activeClass
+                    ? colorMeta.className
                     : 'bg-muted/60 text-card-foreground border-border hover:bg-muted'
                 }`}
               >
-                {/* 5 色色彩指示圓點 */}
+                {/* 色彩指示圓點 */}
                 <span
                   className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: colorMeta.hex }}

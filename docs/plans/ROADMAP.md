@@ -1,7 +1,7 @@
 # QuickMark 快標 - 產品演進與需求池總藍圖 (Product Roadmap)
 
-> **版本**：v2.0  
-> **最後更新**：2026-09-16  
+> **版本**：v2.1  
+> **最後更新**：2026-09-30  
 > **負責團隊**：QuickMark 快標開發團隊  
 > **關聯規範**：[docs/DESIGN.md](../DESIGN.md) ｜ [docs/plans/README.md](./README.md)
 
@@ -44,13 +44,14 @@ QuickMark 快標的核心精神是**「極致純粹、高美感、零層級的�
   * 導入繁體中文與英文（English）一鍵無縫切換，擴大海外開發者與設計師使用受眾。
   * 支援 Next.js 16 `proxy.ts` 攔截轉發、標準雙向 `hreflang` / `alternates` 與多語系 `sitemap.xml`，建立國際化流量入口。
 
-### 🥈 P2：標籤自訂調色盤系統 (Custom Tag Palette)
-* **狀態**：規劃中 (Feature Spec Ready)
-* **對應企劃**：[docs/plans/future/2026-09-16-custom-tag-color-palette.md](./future/2026-09-16-custom-tag-color-palette.md)
+### 🥈 P1：v2.1 體驗升級（設定中心、自動翻譯、標籤調色盤、GitHub 星星數）
+* **狀態**：已完成 (Completed & Production Ready - 2026-09-30)
+* **對應企劃**：[docs/plans/completed/2026-09-30-settings-preferences-palette-github-stars-plan.md](./completed/2026-09-30-settings-preferences-palette-github-stars-plan.md)
 * **核心價值**：
-  * 目前預設 5 色（紫、粉、藍、橘、綠）在標籤數量增加（> 6 個）時，會出現顏色重複而降低視覺辨識度的痛點。
-  * 保留「預設 5 色快捷點選」的高效操作，同時開放「原生調色盤 / Hex 自訂選色」。
-  * 自動計算調色盤色碼之低透明度背景 (`rgba(hex, 0.12)`) 與高辨識文字邊框，維持曜石黑設計系統的一致美感。
+  * **設定中心整合**：將備份還原與偏好設定收納至導覽列齒輪圖示，提供清晰雙分頁。
+  * **繁中自動翻譯**：爬取外文網站中繼資料時免去手動翻譯繁瑣，兼具手動一鍵翻譯。
+  * **標籤自訂調色盤**：突破預設 5 色限制，支援高質感色票與原生 `<input type="color">` 全色域自訂。
+  * **GitHub Repo 星星熱度**：自動抓取並在卡片右上角常駐展示，Hover 平滑淡出替換為操作按鈕。
 
 ---
 

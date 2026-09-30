@@ -1,7 +1,12 @@
 /**
- * 標籤色彩色票聯合型別（包含 Webflow 5 色與預設灰色）
+ * 預設標籤色彩色票聯合型別（包含 Webflow 5 色與預設灰色）
  */
-export type TagColor = 'purple' | 'pink' | 'blue' | 'orange' | 'green' | 'default';
+export type PresetTagColor = 'purple' | 'pink' | 'blue' | 'orange' | 'green' | 'default';
+
+/**
+ * 標籤色彩型別：支援預設色票關鍵字，或使用者自訂之 Hex 色碼字串（例如 '#10b981'）
+ */
+export type TagColor = PresetTagColor | string;
 
 /**
  * 標籤資料項目介面
@@ -9,7 +14,7 @@ export type TagColor = 'purple' | 'pink' | 'blue' | 'orange' | 'green' | 'defaul
 export interface TagItem {
   /** 標籤名稱（例如：「開發」、「設計」） */
   name: string;
-  /** 標籤所屬色彩主題 */
+  /** 標籤所屬色彩主題（預設色票名或 Hex 色碼） */
   color: TagColor;
   /** 建立時間毫秒時間戳 */
   createdAt: number;
@@ -39,6 +44,8 @@ export interface BookmarkItem {
   isPinned: boolean;
   /** 累計點擊使用次數 */
   clickCount: number;
+  /** GitHub Repository 星星數（若為 GitHub 專案） */
+  githubStars?: number;
   /** 建立時間毫秒時間戳 */
   createdAt: number;
   /** 最後更新時間毫秒時間戳 */
@@ -63,6 +70,14 @@ export type ViewMode = 'rich-grid' | 'compact-grid' | 'list';
 export type SortOption = 'newest' | 'oldest' | 'most-clicked' | 'title-az';
 
 /**
+ * 使用者偏好設定介面
+ */
+export interface UserPreferences {
+  /** 爬取網頁中繼資料時，是否自動將非繁體中文之描述翻譯成繁體中文 */
+  autoTranslateDescription: boolean;
+}
+
+/**
  * JSON 匯出與匯入備份資料結構
  */
 export interface BackupData {
@@ -74,6 +89,8 @@ export interface BackupData {
   bookmarks: BookmarkItem[];
   /** 備份之自訂標籤清單 */
   tags: TagItem[];
+  /** 備份之使用者偏好設定（選填） */
+  preferences?: UserPreferences;
 }
 
 /**
@@ -92,4 +109,6 @@ export interface MetadataResponse {
   domain: string;
   /** 正規化後的完整網址 */
   url: string;
+  /** GitHub Repository 星星數（若為 GitHub 專案） */
+  githubStars?: number;
 }

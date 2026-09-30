@@ -1,4 +1,4 @@
-import { TagColor } from '@/types/bookmark';
+import { PresetTagColor, TagColor } from '@/types/bookmark';
 
 /**
  * 將使用者輸入之網址進行標準化格式處理：
@@ -48,7 +48,10 @@ export function getGoogleFaviconUrl(domain: string): string {
  * Webflow 5 色經典光譜與預設灰色的色票主題樣式對照常數表
  * 定義了各標籤色彩之中文名稱、Hex 色碼、背景類別、文字類別、邊框類別與選中狀態樣式
  */
-export const TAG_COLORS: Record<TagColor, { name: string; hex: string; bgClass: string; textClass: string; borderClass: string; activeClass: string }> = {
+export const TAG_COLORS: Record<
+  PresetTagColor,
+  { name: string; hex: string; bgClass: string; textClass: string; borderClass: string; activeClass: string }
+> = {
   purple: {
     name: '紫色',
     hex: '#7a3dff',
@@ -98,3 +101,98 @@ export const TAG_COLORS: Record<TagColor, { name: string; hex: string; bgClass: 
     activeClass: 'bg-primary text-primary-foreground border-transparent',
   },
 };
+
+/**
+ * 精選擴充調色盤清單（包含 Webflow 經典 5 色、預設灰與高質感延伸色票）
+ */
+export const EXTENDED_PALETTE_COLORS: Array<{ name: string; hex: string; key: TagColor }> = [
+  { name: '紫色', hex: '#7a3dff', key: 'purple' },
+  { name: '粉色', hex: '#ed52cb', key: 'pink' },
+  { name: '藍色', hex: '#3b89ff', key: 'blue' },
+  { name: '橘色', hex: '#ff6b00', key: 'orange' },
+  { name: '綠色', hex: '#00d722', key: 'green' },
+  { name: '預設灰', hex: '#6c707a', key: 'default' },
+  { name: '琥珀黃', hex: '#f59e0b', key: '#f59e0b' },
+  { name: '翡翠綠', hex: '#10b981', key: '#10b981' },
+  { name: '天青藍', hex: '#0ea5e9', key: '#0ea5e9' },
+  { name: '靛青色', hex: '#6366f1', key: '#6366f1' },
+  { name: '玫瑰紅', hex: '#f43f5e', key: '#f43f5e' },
+];
+
+/**
+ * 標籤色彩動態解析回傳結構
+ */
+export interface TagColorMetaResult {
+  name: string;
+  hex: string;
+  className: string;
+  style?: React.CSSProperties;
+}
+
+/**
+ * 依據標籤顏色鍵值（預設色或自訂 Hex 色碼）動態取得色彩樣式
+ *
+ * @param {TagColor | string | undefined} color 色彩鍵值或 Hex
+ * @param {boolean} isActive 是否處於被選中/Active 狀態
+ * @returns {TagColorMetaResult}
+ */
+export function getTagColorMeta(
+  color: TagColor | string | undefined,
+  isActive: boolean = false
+): TagColorMetaResult {
+  const c = color || 'default';
+
+  // 1. 若為既有預設色票
+  if (c in TAG_COLORS) {
+    const preset = TAG_COLORS[c as PresetTagColor];
+    return {
+      name: preset.name,
+      hex: preset.hex,
+      className: isActive
+        ? preset.activeClass
+        : `${preset.bgClass} ${preset.textClass} ${preset.borderClass}`,
+    };
+  }
+
+  // 2. 自訂 Hex 色碼處理
+  const hex = c.startsWith('#') ? c : `#${c}`;
+  if (isActive) {
+    return {
+      name: hex,
+      hex,
+      className: 'border-transparent text-white shadow-xs',
+      style: {
+        backgroundColor: hex,
+      },
+    };
+  }
+
+  return {
+    name: hex,
+    hex,
+    className: '',
+    style: {
+      backgroundColor: `${hex}1a`, // ~10% 透明度背景
+      color: hex,
+      borderColor: `${hex}40`,     // ~25% 透明度邊框
+    },
+  };
+}
+
+/**
+ * 格式化大數值為帶有 k 或 M 之後綴字串（例如 14,200 -> '14.2k'）
+ *
+ * @param {number | undefined | null} num 目標數值
+ * @returns {string} 格式化文字
+ */
+export function formatNumberK(num: number | undefined | null): string {
+  if (num === undefined || num === null) return '';
+  if (num >= 1000000) {
+    return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  }
+  if (num >= 1000) {
+    return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+  }
+  return num.toString();
+}
+

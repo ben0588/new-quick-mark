@@ -13,6 +13,8 @@
     "addBookmark": "Add Bookmark",
     "manageTags": "Tags",
     "backupRestore": "Backup",
+    "settings": "Settings",
+    "preferences": "Preferences",
     "theme": "Toggle Theme",
     "themeDark": "Dark",
     "themeLight": "Light",
@@ -112,6 +114,22 @@
       "importing": "Importing...",
       "importSuccess": "Successfully imported {count} bookmarks!",
       "invalidFile": "Invalid backup file format. Please verify file content."
+    },
+    "settings": {
+      "title": "Settings & Data Management",
+      "tabPreferences": "Preferences",
+      "tabBackup": "Backup & Restore",
+      "autoTranslateTitle": "Auto Translate Description to Traditional Chinese",
+      "autoTranslateDesc": "When fetching metadata from external URLs, automatically translate foreign descriptions (e.g. English, Japanese) into Traditional Chinese.",
+      "statusSaved": "Preferences auto-saved",
+      "storageStats": "Local Storage Statistics",
+      "totalBookmarks": "Total Bookmarks",
+      "dangerZone": "Reset & Sample Data",
+      "loadSampleBtn": "Load Featured Sample Data",
+      "loadSampleDesc": "Populate initial curated bookmarks (GitHub, Next.js, Figma, etc.) and tags.",
+      "clearAllBtn": "Clear All Local Data",
+      "clearAllDesc": "Completely remove all bookmarks, tags, and preferences from IndexedDB.",
+      "close": "Close"
     }
   },
   "SweetAlert": {
@@ -119,6 +137,9 @@
     "deleteBookmarkText": "Deleting '{title}' cannot be undone from local storage.",
     "deleteTagTitle": "Delete this tag?",
     "deleteTagText": "Deleting '{name}' will not delete bookmarks, only remove this tag from them.",
+    "clearAllTitle": "Are you sure you want to clear all data?",
+    "clearAllText": "This will permanently wipe all local bookmarks and tags from IndexedDB. This cannot be undone!",
+    "confirmClear": "Clear All",
     "confirmDelete": "Delete",
     "cancel": "Cancel",
     "deleted": "Successfully deleted"

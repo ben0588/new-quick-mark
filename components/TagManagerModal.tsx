@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
-import { X, Tags, Trash2, Plus, Check } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { X, Tags, Trash2, Plus, Check, Pipette } from 'lucide-react';
 import { TagItem, TagColor } from '@/types/bookmark';
-import { TAG_COLORS } from '@/lib/metadata';
+import { getTagColorMeta, EXTENDED_PALETTE_COLORS } from '@/lib/metadata';
 import { confirmDeleteSwal } from '@/lib/swal';
 import { useTranslations } from 'next-intl';
 
@@ -25,11 +25,82 @@ interface TagManagerModalProps {
 }
 
 /**
+ * 標籤選色器組件：含精選色票與原生全色域自訂選色器
+ */
+function TagColorPicker({
+  value,
+  onChange,
+}: {
+  value: TagColor;
+  onChange: (color: TagColor) => void;
+}) {
+  const colorInputRef = useRef<HTMLInputElement>(null);
+  const isCustom = !EXTENDED_PALETTE_COLORS.some(
+    (c) => c.key === value || c.hex.toLowerCase() === value.toLowerCase()
+  );
+  const customHex = isCustom ? (value.startsWith('#') ? value : `#${value}`) : '#6366f1';
+
+  return (
+    <div className="flex items-center gap-1.5 flex-wrap">
+      {EXTENDED_PALETTE_COLORS.map((col) => {
+        const isSelected =
+          value === col.key || (col.hex.toLowerCase() === value.toLowerCase() && !isCustom);
+        return (
+          <button
+            key={col.key}
+            type="button"
+            onClick={() => onChange(col.key)}
+            title={col.name}
+            className={`w-5 h-5 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+              isSelected
+                ? 'ring-2 ring-foreground scale-110 shadow-xs'
+                : 'opacity-70 hover:opacity-100 hover:scale-105'
+            }`}
+            style={{ backgroundColor: col.hex }}
+          >
+            {isSelected && <Check className="w-3 h-3 text-white stroke-[2.5]" />}
+          </button>
+        );
+      })}
+
+      {/* 原生調色盤自訂色彩按鈕 */}
+      <div className="relative flex items-center">
+        <input
+          ref={colorInputRef}
+          type="color"
+          value={customHex}
+          onChange={(e) => onChange(e.target.value)}
+          className="absolute inset-0 opacity-0 w-full h-full cursor-pointer pointer-events-none"
+          tabIndex={-1}
+        />
+        <button
+          type="button"
+          onClick={() => colorInputRef.current?.click()}
+          title="自訂全色域調色盤（吸管取色）"
+          className={`w-5 h-5 rounded-full flex items-center justify-center transition-all cursor-pointer border ${
+            isCustom
+              ? 'ring-2 ring-foreground scale-110 shadow-xs border-transparent'
+              : 'border-border/80 opacity-70 hover:opacity-100 hover:scale-105 bg-gradient-to-tr from-rose-500 via-emerald-400 to-sky-500'
+          }`}
+          style={isCustom ? { backgroundColor: customHex } : undefined}
+        >
+          {isCustom ? (
+            <Check className="w-3 h-3 text-white stroke-[2.5]" />
+          ) : (
+            <Pipette className="w-2.5 h-2.5 text-white drop-shadow-xs stroke-[2.2]" />
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
  * 標籤管理抽屜/彈窗元件 (TagManagerModal)
  *
  * 【功能說明】：
  * - 集中管理系統中所有的自訂標籤。
- * - 支援為標籤挑選 Webflow 5 色色票（紫、粉、藍、橘、綠）或預設灰色。
+ * - 支援為標籤挑選 Webflow 5 色、高質感精選色票或原生全色域自訂色碼。
  * - 支援行內編輯標籤名稱與變更顏色，並即時自動連動更新已儲存書籤的關聯標籤。
  * - 刪除標籤時主動檢查關聯書籤數並進行二次防誤刪確認。
  */
@@ -114,8 +185,6 @@ export function TagManagerModal({
     }
   }
 
-  const availableColors: TagColor[] = ['purple', 'pink', 'blue', 'orange', 'green', 'default'];
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
       <div className="relative w-full max-w-lg bg-card text-card-foreground rounded-md border border-border shadow-xl overflow-hidden flex flex-col max-h-[85vh]">
@@ -133,7 +202,7 @@ export function TagManagerModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-sm text-muted-foreground hover:text-foreground active:scale-90 transition-all"
+            className="p-1 rounded-sm text-muted-foreground hover:text-foreground active:scale-90 transition-all cursor-pointer"
           >
             <X className="w-5 h-5 stroke-[2]" />
           </button>
@@ -141,113 +210,72 @@ export function TagManagerModal({
 
         {/* 建立新標籤輸入列 */}
         <div className="p-4 border-b border-border bg-muted/30">
-          <form onSubmit={handleCreateTag} className="flex flex-col sm:flex-row items-center gap-2">
-            <input
-              type="text"
-              value={newTagName}
-              onChange={function (e) {
-                setNewTagName(e.target.value);
-              }}
-              placeholder={t('addPlaceholder')}
-              className="w-full sm:flex-1 h-8 px-3 bg-muted text-foreground placeholder:text-muted-foreground text-xs rounded-sm border border-border focus:outline-hidden focus:border-foreground"
-            />
-            {/* 5 色色彩選取圓點 */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              {availableColors.map((col) => {
-                const isSelected = newTagColor === col;
-                return (
-                  <button
-                    key={col}
-                    type="button"
-                    onClick={function () {
-                      setNewTagColor(col);
-                    }}
-                    title={TAG_COLORS[col].name}
-                    className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-90 ${
-                      isSelected ? 'ring-2 ring-foreground scale-110' : 'opacity-80 hover:opacity-100'
-                    }`}
-                    style={{ backgroundColor: TAG_COLORS[col].hex }}
-                  >
-                    {isSelected && <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />}
-                  </button>
-                );
-              })}
+          <form onSubmit={handleCreateTag} className="space-y-3">
+            <div className="flex flex-col sm:flex-row items-center gap-2">
+              <input
+                type="text"
+                value={newTagName}
+                onChange={(e) => setNewTagName(e.target.value)}
+                placeholder={t('addPlaceholder')}
+                className="w-full sm:flex-1 h-8 px-3 bg-muted text-foreground placeholder:text-muted-foreground text-xs rounded-sm border border-border focus:outline-hidden focus:border-foreground"
+              />
+              <button
+                type="submit"
+                disabled={!newTagName.trim()}
+                className="w-full sm:w-auto h-8 px-3 bg-primary text-primary-foreground text-xs font-medium rounded-sm flex items-center justify-center gap-1 active:scale-95 disabled:opacity-40 transition-all shrink-0 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[2]" />
+                <span>{t('addBtn')}</span>
+              </button>
             </div>
-            <button
-              type="submit"
-              disabled={!newTagName.trim()}
-              className="w-full sm:w-auto h-8 px-3 bg-primary text-primary-foreground text-xs font-medium rounded-sm flex items-center justify-center gap-1 active:scale-95 disabled:opacity-40 transition-all shrink-0"
-            >
-              <Plus className="w-3.5 h-3.5 stroke-[2]" />
-              <span>{t('addBtn')}</span>
-            </button>
+            {/* 色彩選取器 */}
+            <div className="flex items-center justify-between pt-1">
+              <span className="text-[11px] text-muted-foreground">挑選色彩：</span>
+              <TagColorPicker value={newTagColor} onChange={setNewTagColor} />
+            </div>
           </form>
         </div>
 
         {/* 現有標籤清單區塊 */}
         <div className="p-4 overflow-y-auto space-y-2 flex-1">
           {tags.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground text-xs">
-              {t('noTags')}
-            </div>
+            <div className="text-center py-8 text-muted-foreground text-xs">{t('noTags')}</div>
           ) : (
             tags.map((tag) => {
               const count = tagCounts[tag.name] || 0;
               const isEditing = editingTagName === tag.name;
-              const colorMeta = TAG_COLORS[tag.color] || TAG_COLORS.default;
+              const colorMeta = getTagColorMeta(tag.color);
 
               if (isEditing) {
                 return (
                   <div
                     key={tag.name}
-                    className="p-3 bg-muted/60 rounded-sm border border-foreground/30 space-y-2"
+                    className="p-3 bg-muted/60 rounded-sm border border-foreground/30 space-y-2.5"
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-col gap-2">
                       <input
                         type="text"
                         value={editNameValue}
-                        onChange={function (e) {
-                          setEditNameValue(e.target.value);
-                        }}
+                        onChange={(e) => setEditNameValue(e.target.value)}
                         className="h-8 px-2 bg-card text-foreground text-xs rounded-sm border border-border flex-1"
                       />
-                      <div className="flex items-center gap-1">
-                        {availableColors.map((col) => {
-                          const isSelected = editColorValue === col;
-                          return (
-                            <button
-                              key={col}
-                              type="button"
-                              onClick={function () {
-                                setEditColorValue(col);
-                              }}
-                              className={`w-5 h-5 rounded-full flex items-center justify-center transition-transform ${
-                                isSelected ? 'ring-2 ring-foreground scale-110' : 'opacity-70'
-                              }`}
-                              style={{ backgroundColor: TAG_COLORS[col].hex }}
-                            >
-                              {isSelected && (
-                                <Check className="w-3 h-3 text-white stroke-[2.5]" />
-                              )}
-                            </button>
-                          );
-                        })}
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] text-muted-foreground">更換色彩：</span>
+                        <TagColorPicker value={editColorValue} onChange={setEditColorValue} />
                       </div>
                     </div>
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-2 pt-1">
                       <button
                         type="button"
                         onClick={handleCancelEdit}
-                        className="h-7 px-2.5 rounded-sm border border-border bg-card text-card-foreground text-xs"
+                        className="h-7 px-2.5 rounded-sm border border-border bg-card text-card-foreground text-xs cursor-pointer"
                       >
                         {t('cancel')}
                       </button>
                       <button
                         type="button"
-                        onClick={function () {
-                          handleSaveEdit(tag.name);
-                        }}
-                        className="h-7 px-3 rounded-sm bg-primary text-primary-foreground text-xs font-medium"
+                        onClick={() => handleSaveEdit(tag.name)}
+                        className="h-7 px-3 rounded-sm bg-primary text-primary-foreground text-xs font-medium cursor-pointer"
                       >
                         {t('save')}
                       </button>
@@ -275,19 +303,15 @@ export function TagManagerModal({
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      onClick={function () {
-                        handleStartEdit(tag);
-                      }}
-                      className="px-2 py-1 text-xs text-muted-foreground hover:text-foreground active:scale-95 transition-all"
+                      onClick={() => handleStartEdit(tag)}
+                      className="px-2 py-1 text-xs text-muted-foreground hover:text-foreground active:scale-95 transition-all cursor-pointer"
                     >
                       {t('edit')}
                     </button>
                     <button
                       type="button"
-                      onClick={function () {
-                        handleDelete(tag.name);
-                      }}
-                      className="p-1 text-danger hover:text-danger/80 active:scale-90 transition-all"
+                      onClick={() => handleDelete(tag.name)}
+                      className="p-1 text-danger hover:text-danger/80 active:scale-90 transition-all cursor-pointer"
                       title={t('delete')}
                     >
                       <Trash2 className="w-3.5 h-3.5 stroke-[1.8]" />
@@ -304,7 +328,7 @@ export function TagManagerModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-8 px-4 bg-card hover:bg-muted border border-border text-card-foreground text-xs font-medium rounded-sm active:scale-95 transition-all"
+            className="h-8 px-4 bg-card hover:bg-muted border border-border text-card-foreground text-xs font-medium rounded-sm active:scale-95 transition-all cursor-pointer"
           >
             關閉
           </button>

@@ -1,10 +1,21 @@
-# QuickMark Phase 2 功能成果與驗證導覽 (Walkthrough)
+# QuickMark 產品功能成果與驗收演練導覽 (Walkthrough)
 
-本文件彙整 QuickMark 快標在 **Phase 2（操作精準化、三段式主題、SweetAlert2 曜石黑對話框、SEO/結構化資料與錯誤頁面）** 的完成項目與瀏覽器實測驗證成果。
+本文件彙整 QuickMark 快標在各階段核心功能發布（包含 **Phase 2 基礎優化** 與 **v2.1 偏好設定、繁中翻譯、調色盤與 GitHub 星星數**）之完成項目與驗收演練指引。
 
 ---
 
-## 1. 完成功能總覽
+## 1. v2.1 新增功能驗收總覽 (2026-09-30)
+
+| 功能模組 | 實作檔案 | 驗收核心與演練方式 |
+| :--- | :--- | :--- |
+| **設定中心與齒輪整併** | `components/SettingsModal.tsx`<br>`components/layout/Header.tsx` | 頂部導覽列原「備份」按鈕整併為「齒輪圖示」，點擊開啟雙分頁 Modal。可在「偏好設定」分頁切換自動翻譯；「資料備份」分頁匯出/匯入/覆蓋還原 JSON 資料。 |
+| **網站描述繁中翻譯** | `app/api/translate/route.ts`<br>`components/BookmarkModal.tsx` | 1. 開啟自動翻譯後，於新增書籤貼上外文網址，爬取後自動轉為流暢繁中描述。<br>2. 書籤編輯視窗描述欄右上方常駐「翻譯成繁中」按鈕，支援隨時一鍵翻譯。 |
+| **標籤自訂調色盤** | `components/TagManagerModal.tsx`<br>`lib/metadata.ts`<br>`types/bookmark.ts` | 進入「標籤管理」，支援 11 種精選高質感色票，或點擊「自訂色彩」使用原生調色盤與吸管自由選取全色域 Hex 色碼。所有卡片與篩選列自動以 10% 背景與 25% 邊框動態著色。 |
+| **GitHub 星星數與 Hover 動效** | `app/api/metadata/route.ts`<br>`components/cards/` | 貼上 GitHub Repo 網址（如 Next.js、Tailwind），卡片右上角常駐半透明金色星星標章（如 `★ 232k`）；游標 Hover 時星星平滑淡出，無縫替換為編輯/刪除/跳轉按鈕組。 |
+
+---
+
+## 2. Phase 2 基礎優化回顧
 
 | 功能模組 | 實作檔案 | 說明 |
 | :--- | :--- | :--- |
