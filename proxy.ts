@@ -37,12 +37,17 @@ export default async function proxy(request: NextRequest) {
     return new NextResponse(null, { status: 404 });
   }
 
-  // 2. 帶副檔名的靜態資源直接放行（兜底，public/ 資源在此之前已由靜態伺服器處理）
+  // 2. API 路由直接放行，完全不經過 next-intl 語系分流
+  if (pathname.startsWith('/api')) {
+    return NextResponse.next();
+  }
+
+  // 3. 帶副檔名的靜態資源直接放行（兜底，public/ 資源在此之前已由靜態伺服器處理）
   if (hasStaticExtension(pathname)) {
     return NextResponse.next();
   }
 
-  // 3. 交給 next-intl 處理語系路由（例如 / → /zh-tw/ 的重導向與語系 Cookie 設定）
+  // 4. 交給 next-intl 處理語系路由（例如 / → /zh-tw/ 的重導向與語系 Cookie 設定）
   return intlMiddleware(request);
 }
 
