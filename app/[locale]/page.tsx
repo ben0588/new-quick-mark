@@ -12,6 +12,7 @@ import {
   saveTag,
   updateTag,
   deleteTag,
+  saveTagsList,
   getViewMode,
   seedSampleData,
 } from '@/lib/storage';
@@ -342,6 +343,15 @@ export default function HomePage() {
   }
 
   /**
+   * 拖曳重新排序標籤項目並儲存至 IndexedDB，即時同步首頁呈現順序
+   * @param {TagItem[]} newTags 重新排序後的標籤陣列
+   */
+  async function handleReorderTags(newTags: TagItem[]) {
+    setTags(newTags);
+    await saveTagsList(newTags);
+  }
+
+  /**
    * 重新自 IndexedDB 完整讀取最新書籤與標籤資料以刷新介面
    */
   async function handleRefreshAllData() {
@@ -505,6 +515,7 @@ export default function HomePage() {
         onSaveTag={handleSaveTag}
         onUpdateTag={handleUpdateTag}
         onDeleteTag={handleDeleteTag}
+        onReorderTags={handleReorderTags}
       />
 
       <SettingsModal

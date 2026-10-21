@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { X, Tags, Trash2, Plus, Check, Pipette } from 'lucide-react';
+import { X, Tags, Trash2, Plus, Check, Pipette, GripVertical, ArrowDownWideNarrow } from 'lucide-react';
 import { TagItem, TagColor } from '@/types/bookmark';
 import { getTagColorMeta, EXTENDED_PALETTE_COLORS } from '@/lib/metadata';
 import { confirmDeleteSwal } from '@/lib/swal';
@@ -22,6 +22,8 @@ interface TagManagerModalProps {
   onUpdateTag: (oldName: string, newName: string, newColor: TagColor) => Promise<void>;
   /** 刪除標籤的回調函式，會同步將所有書籤中的該標籤移除 */
   onDeleteTag: (tagName: string) => Promise<void>;
+  /** 拖曳調整標籤順序的回調函式 */
+  onReorderTags?: (newTags: TagItem[]) => Promise<void>;
 }
 
 /**
@@ -112,6 +114,7 @@ export function TagManagerModal({
   onSaveTag,
   onUpdateTag,
   onDeleteTag,
+  onReorderTags,
 }: TagManagerModalProps) {
   // 新增標籤的表單狀態
   const [newTagName, setNewTagName] = useState('');
@@ -122,10 +125,82 @@ export function TagManagerModal({
   const [editNameValue, setEditNameValue] = useState('');
   const [editColorValue, setEditColorValue] = useState<TagColor>('blue');
 
+  // 拖曳排序狀態
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
   const t = useTranslations('Modal.tagManager');
   const tSwal = useTranslations('SweetAlert');
 
   if (!isOpen) return null;
+
+  /**
+   * 拖曳開始事件
+   */
+  const handleDragStart = (e: React.DragEvent<HTMLDivElement>, index: number) => {
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(index));
+  };
+
+  /**
+   * 拖曳懸停事件
+   */
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>, index: number) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragOverIndex !== index) {
+      setDragOverIndex(index);
+    }
+  };
+
+  /**
+   * 放開放置事件 (Drop)：完成排序並觸發回調
+   */
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>, targetIndex: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === targetIndex) {
+      setDraggedIndex(null);
+      setDragOverIndex(null);
+      return;
+    }
+
+    const newTags = [...tags];
+    const [moved] = newTags.splice(draggedIndex, 1);
+    newTags.splice(targetIndex, 0, moved);
+
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+
+    if (onReorderTags) {
+      await onReorderTags(newTags);
+    }
+  };
+
+  /**
+   * 拖曳結束或取消
+   */
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
+  /**
+   * 依關聯書籤數量由多到少快速排序標籤
+   */
+  const handleSortByCount = async () => {
+    if (!onReorderTags || tags.length <= 1) return;
+    const sorted = [...tags].sort((a, b) => {
+      const countA = tagCounts[a.name] || 0;
+      const countB = tagCounts[b.name] || 0;
+      if (countB !== countA) {
+        return countB - countA;
+      }
+      return a.createdAt - b.createdAt;
+    });
+
+    await onReorderTags(sorted);
+  };
 
   /**
    * 處理新增標籤送出
@@ -238,13 +313,36 @@ export function TagManagerModal({
 
         {/* 現有標籤清單區塊 */}
         <div className="p-4 overflow-y-auto space-y-2 flex-1">
+          {tags.length > 0 && (
+            <div className="flex items-center justify-between text-[11px] text-muted-foreground px-1 pb-1">
+              <span>{t('existingTags', { count: tags.length })}</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSortByCount}
+                  title={t('sortByCount')}
+                  className="flex items-center gap-1 px-2 py-0.5 rounded-xs bg-muted/80 hover:bg-muted text-[11px] text-foreground border border-border transition-all active:scale-95 cursor-pointer shadow-2xs"
+                >
+                  <ArrowDownWideNarrow className="w-3 h-3 stroke-[2]" />
+                  <span>{t('sortByCount')}</span>
+                </button>
+                <span className="text-[10px] text-muted-foreground/80 hidden sm:inline">{t('dragToReorder')}</span>
+              </div>
+            </div>
+          )}
+
           {tags.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-xs">{t('noTags')}</div>
           ) : (
-            tags.map((tag) => {
+            tags.map((tag, index) => {
               const count = tagCounts[tag.name] || 0;
               const isEditing = editingTagName === tag.name;
               const colorMeta = getTagColorMeta(tag.color);
+              const isDraggingThis = draggedIndex === index;
+              const isOverThis =
+                dragOverIndex === index && draggedIndex !== null && draggedIndex !== index;
+              const isDroppingAbove = isOverThis && draggedIndex !== null && draggedIndex > index;
+              const isDroppingBelow = isOverThis && draggedIndex !== null && draggedIndex < index;
 
               if (isEditing) {
                 return (
@@ -287,14 +385,35 @@ export function TagManagerModal({
               return (
                 <div
                   key={tag.name}
-                  className="flex items-center justify-between p-2.5 bg-muted/30 hover:bg-muted/60 rounded-sm border border-border transition-colors"
+                  draggable={!isEditing}
+                  onDragStart={(e) => handleDragStart(e, index)}
+                  onDragOver={(e) => handleDragOver(e, index)}
+                  onDrop={(e) => handleDrop(e, index)}
+                  onDragEnd={handleDragEnd}
+                  className={`group flex items-center justify-between p-2.5 rounded-sm border transition-all ${
+                    isDraggingThis
+                      ? 'opacity-40 border-dashed border-primary bg-primary/5 scale-[0.99]'
+                      : isDroppingAbove
+                      ? 'border-t-2 border-t-primary border-border bg-muted/70 shadow-xs'
+                      : isDroppingBelow
+                      ? 'border-b-2 border-b-primary border-border bg-muted/70 shadow-xs'
+                      : 'bg-muted/30 hover:bg-muted/60 border-border'
+                  }`}
                 >
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
+                    {/* 拖拉握柄 Icon */}
+                    <div
+                      className="text-muted-foreground/40 group-hover:text-muted-foreground cursor-grab active:cursor-grabbing p-0.5 -ml-1 transition-colors touch-none select-none"
+                      title={t('dragToReorder')}
+                    >
+                      <GripVertical className="w-3.5 h-3.5 stroke-[2]" />
+                    </div>
+
                     <span
                       className="w-3 h-3 rounded-full shrink-0"
                       style={{ backgroundColor: colorMeta.hex }}
                     />
-                    <span className="font-medium text-xs text-foreground">{tag.name}</span>
+                    <span className="font-medium text-xs text-foreground select-none">{tag.name}</span>
                     <span className="text-[10px] text-muted-foreground font-mono bg-muted px-1.5 py-0.5 rounded-xs border border-border/60">
                       {count}
                     </span>
@@ -303,6 +422,8 @@ export function TagManagerModal({
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
+                      draggable={false}
+                      onMouseDown={(e) => e.stopPropagation()}
                       onClick={() => handleStartEdit(tag)}
                       className="px-2 py-1 text-xs text-muted-foreground hover:text-foreground active:scale-95 transition-all cursor-pointer"
                     >
@@ -310,6 +431,8 @@ export function TagManagerModal({
                     </button>
                     <button
                       type="button"
+                      draggable={false}
+                      onMouseDown={(e) => e.stopPropagation()}
                       onClick={() => handleDelete(tag.name)}
                       className="p-1 text-danger hover:text-danger/80 active:scale-90 transition-all cursor-pointer"
                       title={t('delete')}

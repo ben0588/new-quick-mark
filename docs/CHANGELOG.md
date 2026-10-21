@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **標籤列滑鼠拖曳滑動與智慧滾動優化 (`components/TagFilterBar.tsx`)**：
+  - **滑鼠左鍵拖曳滑動 (Drag-to-Scroll)**：支援滑鼠左鍵按住直接左右拖曳標籤列，鼠標呈現 `cursor-grab` 與 `cursor-grabbing` 動態手勢反饋，並支援 `select-none` 消除文字反白干擾。
+  - **防誤觸點擊捕獲層 (`onClickCapture`)**：設定 4px 位移門檻，當進行拖曳操作時，在放開滑鼠瞬間自動攔截並阻止觸發內部標籤按鈕的點擊與過濾回調，避免拖拉時意外選取/取消標籤。
+  - **智慧水平滑鼠滾輪轉換 (`onWheel`)**：滑鼠滾輪在標籤列滾動時，若水平方向尚有未顯示標籤，智慧將垂直 deltaY 轉換為水平滾動；若已滑到底或無溢出時則自然維持頁面垂直滾動，避免滾動劫持。
+  - **邊緣溢出漸層遮罩指示**：自動偵測左右溢出邊界（`canScrollLeft`、`canScrollRight`），於左右兩端呈現柔和淡出的非阻礙性漸層遮罩（`pointer-events-none`），直觀提示兩側延伸內容。
+- **回到頂部浮動按鈕 (`components/layout/ScrollToTop.tsx`, `app/[locale]/layout.tsx`, `messages/`)**：
+  - **Webflow 極簡美學與深淺色模式自適應**：採用 1px 細邊框（`border-border`）、毛玻璃半透明底色（`bg-card/90 backdrop-blur-md`）、曜石黑/白字色與微陰影，完全契合全站視覺風格。
+  - **智慧平滑淡入/滑出動畫**：駐留於畫面右下角（`fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-40`），頁面滾動超過 300px 時平滑向上滑入淡出（`duration-300`），回到頂部時自動隱藏，避免干擾主要瀏覽體驗。
+  - **平滑捲動與無障礙多語系適配**：點擊後以 `window.scrollTo({ top: 0, behavior: 'smooth' })` 平滑回頂；支援中英雙語系 tooltip 與 `aria-label`（`Common.scrollToTop`）。
+- **標籤管理員自訂拖曳排序與一鍵依數量重排 (`components/TagManagerModal.tsx`, `app/[locale]/page.tsx`, `messages/`)**：
+  - **拖曳握柄與上下拖曳排序 (Drag-and-Drop Reordering)**：每個標籤左前方提供 `GripVertical` 六點抓握圖示，支援滑鼠左鍵長按上下拖曳排序。拖曳中項目呈半透明虛線高亮，目標位置即時呈現高對比插入指示線（`border-t-2` / `border-b-2`）。
+  - **一鍵依數量排序按鈕 (`handleSortByCount`, `ArrowDownWideNarrow`)**：在現有標籤清單頂端提供「依數量排序 (多→少)」功能，自動將關聯書籤最多的熱門標籤排在最前面，兼顧一鍵快速整理與後續自由拖曳微調彈性。
+  - **首頁即時連動與 IndexedDB 持久化**：標籤順序變更即時連動更新首頁 `TagFilterBar` 與新增書籤彈窗，並自動寫入 IndexedDB（`saveTagsList`），頁面重整後順序完美保留。
+  - **多語系支援**：新增 `dragToReorder` 與 `sortByCount` 雙語字典（繁體中文與英文）。
+
 ## [2.1.0] - 2026-09-30
 
 ### Added

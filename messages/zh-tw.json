@@ -22,7 +22,8 @@
     "zhTw": "繁體中文",
     "zhTwShort": "繁中",
     "en": "English",
-    "enShort": "EN"
+    "enShort": "EN",
+    "scrollToTop": "回到頂部"
   },
   "ViewModes": {
     "rich": "大卡片",
@@ -99,7 +100,9 @@
       "cancel": "取消",
       "delete": "刪除",
       "tagExists": "此標籤名稱已存在",
-      "emptyName": "標籤名稱不可為空"
+      "emptyName": "標籤名稱不可為空",
+      "dragToReorder": "拖曳左側圖示可調整排序",
+      "sortByCount": "依數量排序 (多→少)"
     },
     "importExport": {
       "title": "書籤備份與還原",

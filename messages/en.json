@@ -22,7 +22,8 @@
     "zhTw": "繁體中文",
     "zhTwShort": "繁中",
     "en": "English",
-    "enShort": "EN"
+    "enShort": "EN",
+    "scrollToTop": "Back to top"
   },
   "ViewModes": {
     "rich": "Rich Grid",
@@ -99,7 +100,9 @@
       "cancel": "Cancel",
       "delete": "Delete",
       "tagExists": "This tag name already exists",
-      "emptyName": "Tag name cannot be empty"
+      "emptyName": "Tag name cannot be empty",
+      "dragToReorder": "Drag handle to reorder",
+      "sortByCount": "Sort by Count (High → Low)"
     },
     "importExport": {
       "title": "Backup & Restore",

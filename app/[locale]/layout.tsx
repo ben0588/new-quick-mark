@@ -12,6 +12,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { BookmarkProvider } from "@/contexts/BookmarkContext";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { ScrollToTop } from "@/components/layout/ScrollToTop";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -181,6 +182,7 @@ export default async function LocaleLayout({
               <Header />
               <div className="flex flex-1 flex-col">{children}</div>
               <Footer />
+              <ScrollToTop />
               <Analytics />
             </BookmarkProvider>
           </ThemeProvider>
